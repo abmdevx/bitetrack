@@ -1,14 +1,14 @@
-import { SafeAreaView } from "react-native-safe-area-context";
-import { View, Text, StyleSheet, FlatList } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { useState } from "react";
 import { useRouter } from "expo-router";
+import { useState } from "react";
+import { FlatList, StyleSheet, Text, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 import Header from "../components/Header";
 import InputField from "../components/InputField";
-import PrimaryButton from "../components/PrimaryButton";
 import MealItem from "../components/MealItem";
 import MealTypeOption from "../components/MealTypeOption";
+import PrimaryButton from "../components/PrimaryButton";
 import { useMeals } from "../context/MealContext";
 
 type MealType = "Breakfast" | "Lunch" | "Dinner";
@@ -23,13 +23,15 @@ export default function Meals() {
   const [mealNotes, setMealNotes] = useState("");
 
   const AddMeal = () => {
-    if (!mealName.trim() || mealType === "") {
+    const trimmedMealName = mealName.trim();
+
+    if (!trimmedMealName || /^\d+$/.test(trimmedMealName) || mealType === "") {
       alert("Please enter a meal name and select a meal type.");
       return;
     }
 
     addMeal({
-      name: mealName.trim(),
+      name: trimmedMealName,
       type: mealType,
       notes: mealNotes.trim() || undefined,
     });
@@ -56,7 +58,7 @@ export default function Meals() {
           value={mealName}
           onChangeText={setMealName}
         />
-        
+
         <InputField
           keyboardType="default"
           placeholder="Meal Notes Optional"
@@ -82,10 +84,7 @@ export default function Meals() {
           onPress={() => setMealType("Dinner")}
         />
 
-        <PrimaryButton
-          title="Add Meal"
-          onPress={AddMeal}
-        />
+        <PrimaryButton title="Add Meal" onPress={AddMeal} />
       </View>
 
       <View style={styles.listContainer}>
@@ -112,15 +111,9 @@ export default function Meals() {
           )}
           ListEmptyComponent={
             <View style={styles.emptyContainer}>
-              <Ionicons
-                name="fast-food-outline"
-                size={60}
-                color="#cbd5e1"
-              />
+              <Ionicons name="fast-food-outline" size={60} color="#cbd5e1" />
 
-              <Text style={styles.emptyTitle}>
-                🍽️ No meals yet
-              </Text>
+              <Text style={styles.emptyTitle}>🍽️ No meals yet</Text>
 
               <Text style={styles.emptySubtitle}>
                 Add your first meal above.
