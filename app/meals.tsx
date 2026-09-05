@@ -25,8 +25,8 @@ export default function Meals() {
   const AddMeal = () => {
     const trimmedMealName = mealName.trim();
 
-    if (!trimmedMealName || /^\d+$/.test(trimmedMealName) || mealType === "") {
-      alert("Please enter a meal name and select a meal type.");
+    if (!trimmedMealName || /\d/.test(trimmedMealName) || mealType === "") {
+      alert("Please enter a meal name without numbers and select a meal type.");
       return;
     }
 
