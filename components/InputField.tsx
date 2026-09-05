@@ -9,9 +9,10 @@ type InputFieldProps = {
   value: string;
   onChangeText: (text: string) => void;
   keyboardType: KeyboardTypeOptions;
+  maxLength?: number;
 };
 
-export default function InputField({ placeholder, value, onChangeText, keyboardType }: InputFieldProps) {
+export default function InputField({ placeholder, value, onChangeText, keyboardType, maxLength }: InputFieldProps) {
   return (
     <TextInput
       placeholder={placeholder}
@@ -19,6 +20,7 @@ export default function InputField({ placeholder, value, onChangeText, keyboardT
       value={value}
       onChangeText={onChangeText}
       keyboardType={keyboardType}
+      maxLength={maxLength}
       style={styles.input}
     />
   );

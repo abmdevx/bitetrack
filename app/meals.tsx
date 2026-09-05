@@ -57,6 +57,7 @@ export default function Meals() {
           placeholder="Meal Name"
           value={mealName}
           onChangeText={setMealName}
+          maxLength={15}
         />
 
         <InputField
@@ -64,6 +65,7 @@ export default function Meals() {
           placeholder="Meal Notes Optional"
           value={mealNotes}
           onChangeText={setMealNotes}
+          maxLength={100}
         />
 
         <MealTypeOption
