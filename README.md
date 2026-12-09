@@ -1,317 +1,143 @@
-# 🍽️ Mini Meal Tracker
+<p align="center">
+  <img src="assets/images/logo/bitetrack-icon.svg" alt="BiteTrack logo" width="120" />
+</p>
 
-A React Native application developed during **Week 1 of my React Native Internship Onboarding at WriteO**.
+<h1 align="center">BiteTrack</h1>
 
-The purpose of this project was to progressively learn React Native fundamentals by building a small mobile application over five days. Each day introduced new concepts that were applied to the same project, allowing the application to evolve from basic UI components into a complete multi-screen meal tracking app.
+<p align="center">
+  A calm, good-looking meal diary for your phone — log what you eat, see your day at a glance, and keep a streak going.
+</p>
 
----
-
-## 📖 About the Internship
-
-This project was completed as part of the **WriteO React Native Internship Onboarding Program**.
-
-During the first week, the focus was not on working with the main WriteO codebase but on learning the React Native ecosystem, understanding mobile application development, and implementing features through daily practical tasks.
-
-The onboarding covered:
-
-- React Native fundamentals
-- Expo
-- Mobile UI development
-- Component architecture
-- State management
-- Navigation
-- TypeScript
-- Project organization
-- Writing clean and reusable code
+<p align="center">
+  <img alt="Expo SDK 54" src="https://img.shields.io/badge/Expo-SDK%2054-000020?logo=expo&logoColor=white" />
+  <img alt="React Native 0.81" src="https://img.shields.io/badge/React%20Native-0.81-61DAFB?logo=react&logoColor=black" />
+  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-5.9-3178C6?logo=typescript&logoColor=white" />
+  <img alt="Expo Router" src="https://img.shields.io/badge/Expo%20Router-6-4D6A52" />
+  <img alt="Status" src="https://img.shields.io/badge/status-UI%20phase-E48A4B" />
+</p>
 
 ---
 
-# 🚀 Final Application
+## ✨ Overview
 
-The completed application allows users to:
+**BiteTrack** is a mobile meal tracker built with **React Native, Expo and TypeScript**. It has a warm cream, sage green and soft orange look, and is designed to feel calm and quick to use.
 
-- 🏠 Navigate through multiple screens
-- ➕ Add new meals
-- 🍳 Select meal types (Breakfast, Lunch, Dinner)
-- 📝 Add optional meal notes
-- 📋 View all meals
-- 📄 Open a detailed meal page
-- 🗑️ Delete meals
-- 📱 Experience a clean mobile-friendly interface
+Everything currently runs on **local mock data and React Context** — there is no backend yet. The data layer is isolated in a single place, so plugging in a real database (e.g. Supabase) later won't require touching the screens.
 
----
+## 🍽️ Features
 
-# 📅 Internship Progress
+- **Home dashboard** — "Today's table" showing breakfast, lunch and dinner at a glance, quick stats, and your most recent meals
+- **Meal diary** — meals grouped by day, with search, category filter chips and delete-with-confirmation
+- **Add / edit meals** — name, category (Breakfast, Lunch, Dinner, Snack), date, time, photo (camera or library) and optional notes
+- **Meal details** — hero photo, full meal information, edit and delete
+- **Profile & stats** — editable display name, meals per category, days tracked, tracking streak, and options to clear all meals or restore the sample data
+- **Polish** — loading skeletons, empty states, confirmation dialogs, toasts, haptics and bottom-sheet pickers
 
-## ✅ Day 1 — React Native Setup & Fundamentals
+## 🧰 Tech Stack
 
-### Learning
+| Area | Tools |
+| --- | --- |
+| Framework | React Native 0.81, React 19, Expo SDK 54 |
+| Language | TypeScript |
+| Navigation | Expo Router (file-based routing, bottom tabs, modal route) |
+| State | React Context API (`MealContext`, `ToastContext`) |
+| Media | `expo-image`, `expo-image-picker` |
+| UI | `@expo/vector-icons`, `react-native-reanimated`, `react-native-gesture-handler`, `react-native-safe-area-context` |
+| Tooling | ESLint (`eslint-config-expo`), React Compiler and typed routes enabled |
 
-- Introduction to React Native
-- Understanding Expo
-- Difference between React and React Native
-- Core React Native components
-- Running an Expo application
+## 🚀 Getting Started
 
-### Implemented
+### Prerequisites
 
-Created my first Expo application containing:
+- [Node.js](https://nodejs.org/) (LTS) and npm
+- The **Expo Go** app on your phone, *or* an Android emulator / iOS simulator
 
-- Welcome screen
-- Text input
-- Button
-- Dynamic welcome message using user input
+### Install and run
 
----
+```bash
+# 1. Install dependencies
+npm install
 
-## ✅ Day 2 — Components & Styling
-
-### Learning
-
-- Reusable Components
-- Props
-- StyleSheet
-- Folder Structure
-- Mobile UI Design
-
-### Implemented
-
-Created reusable UI components:
-
-- Header
-- Card
-- InputField
-- PrimaryButton
-
-Built a simple profile screen using reusable components while learning component composition and prop passing.
-
----
-
-## ✅ Day 3 — State, Forms & Lists
-
-### Learning
-
-- useState
-- Form handling
-- FlatList
-- Rendering dynamic lists
-- Empty states
-- Add & Delete interactions
-
-### Implemented
-
-Developed the Meal List screen where users can:
-
-- Add meals
-- Select meal type
-- Display meals using FlatList
-- Delete meals
-- Display an empty state when no meals exist
-
-This was my first experience managing application state using React hooks.
-
----
-
-## ✅ Day 4 — Navigation & App Flow
-
-### Learning
-
-- Expo Router
-- File-based Routing
-- Dynamic Routes
-- Route Parameters
-- Screen Navigation
-
-### Implemented
-
-Created a multi-screen application consisting of:
-
-- Home Screen
-- Meal List Screen
-- Meal Detail Screen
-
-Implemented navigation flow:
-
-```
-Home
-   │
-   ▼
-Meal List
-   │
-Select Meal
-   ▼
-Meal Detail
+# 2. Start the dev server
+npx expo start
 ```
 
-Used **Expo Router** to navigate between screens and pass meal IDs to the detail screen.
+Then choose how to open the app:
 
----
+- 📱 **Phone** — scan the QR code with Expo Go (phone and computer on the same Wi-Fi)
+- 🌐 **Browser** — press `w`
+- 🤖 **Android emulator** — press `a`
+- 🍎 **iOS simulator** — press `i` (macOS only)
 
-## ✅ Day 5 — Mini Meal Tracker
+If the app looks stale after changing `app.json` or any asset, restart with a cleared cache:
 
-### Learning
+```bash
+npx expo start -c
+```
 
-- React Context API
-- Global State Management
-- Custom Hooks
-- Shared State
-- Better Project Organization
+### Scripts
 
-### Implemented
+| Command | What it does |
+| --- | --- |
+| `npm start` | Start the Expo dev server |
+| `npm run android` | Start and open on Android |
+| `npm run ios` | Start and open on iOS |
+| `npm run web` | Start and open in the browser |
+| `npm run lint` | Lint the project |
 
-Completed the Mini Meal Tracker application by adding:
+> **Note:** the BiteTrack home-screen icon and splash screen only show up in a real build (`npx expo run:android`, `npx expo run:ios` or an EAS build). Expo Go always shows its own icon.
 
-- React Context API
-- Global meal state
-- Shared data across all screens
-- Optional meal notes
-- Dynamic meal detail screen
-- Delete functionality
-- Reusable application architecture
-
----
-
-# 🛠 Technologies Used
-
-- React Native
-- Expo
-- Expo Router
-- TypeScript
-- React Context API
-- React Hooks
-- React Native Safe Area Context
-- Expo Vector Icons
-
----
-
-# 📂 Project Structure
+## 🗂️ Project Structure
 
 ```
 app/
-│
-├── _layout.tsx
-├── index.tsx
-├── meals.tsx
-│
-└── meal/
-    └── [id].tsx
+├── _layout.tsx            # Providers + root Stack
+├── (tabs)/
+│   ├── _layout.tsx        # Bottom tab bar
+│   ├── index.tsx          # Home dashboard
+│   ├── diary.tsx          # Meal diary
+│   └── profile.tsx        # Profile & stats
+├── meal/[id].tsx          # Meal details
+└── meal-form.tsx          # Add / edit meal (modal)
 
-components/
-│
-├── Header.tsx
-├── InputField.tsx
-├── MealItem.tsx
-├── MealTypeOption.tsx
-└── PrimaryButton.tsx
-
-context/
-└── MealContext.tsx
+components/                # Reusable UI (Card, Header, MealItem, pickers, sheets…)
+constants/                 # Theme tokens and meal category metadata
+context/                   # MealContext and ToastContext
+data/mockMeals.ts          # Local mock data
+hooks/  types/  utils/
+assets/images/             # App icons, splash, favicons
+assets/images/logo/        # Editable logo sources (SVG) and lockup
 ```
 
----
+## 🎨 Design System
 
-# 📱 Navigation Flow
+All design tokens live in [`constants/theme.ts`](constants/theme.ts): a warm cream surface palette, sage green as the primary colour, and orange used sparingly as an accent. Headlines and big numbers use a serif display font; body text uses the system font.
 
-```
-Home Screen
-      │
-      ▼
-Meal List
-      │
-Select Meal
-      ▼
-Meal Detail
-      │
-Back
-      ▼
-Meal List
-```
+| Role | Colour |
+| --- | --- |
+| Cream (background) | `#F6F0E4` |
+| Surface (cards) | `#FFFCF6` |
+| Ink (text) | `#26302A` |
+| Sage (primary) | `#4D6A52` |
+| Sage deep | `#34493A` |
+| Orange (accent) | `#E48A4B` |
 
----
+## 🕰️ Logo
 
-# 🧠 Concepts Practiced
+The BiteTrack mark is a **plate that doubles as a clock**: the fork is the hour hand, the spoon is the minute hand, and the three orange dots mark breakfast, lunch and dinner. Source files live in [`assets/images/logo/`](assets/images/logo) — the full icon, a square variant, the mark on its own, and a horizontal lockup.
 
-## React Native
+## 🔌 Preparing for a Backend (Supabase)
 
-- Functional Components
-- JSX
-- StyleSheet
-- SafeAreaView
-- FlatList
-- Pressable
-- Component Reusability
+`MealContext` is the **only** place that owns meal data. To connect a real backend:
 
-### React Hooks
+1. Replace `fetchMockMeals` with a real query.
+2. Replace the bodies of `addMeal`, `updateMeal` and `deleteMeal` with real mutations.
+3. Leave the screens as they are — they only talk to the context.
 
-- useState
-- useContext
-- Custom Hooks
+## 🗺️ Roadmap
 
-### Navigation
-
-- Expo Router
-- File-Based Routing
-- Dynamic Routes
-- Route Parameters
-- `router.push()`
-- `router.back()`
-- `useLocalSearchParams()`
-
-### State Management
-
-- React Context API
-- Context Provider
-- Shared Global State
-- Custom Context Hook
-
-### TypeScript
-
-- Interfaces
-- Union Types
-- Optional Properties
-- Generic Types
-- Utility Types (`Omit`)
-- Typed Props
-
-### JavaScript
-
-- Spread Operator
-- Array Methods
-- `find()`
-- `filter()`
-- Destructuring
-- Arrow Functions
-
----
-
-# 💡 Key Takeaways
-
-This onboarding project helped me understand how a React Native application is structured and how multiple concepts work together to build a complete mobile application.
-
-Some of the most valuable topics I learned include:
-
-- Building reusable UI components
-- Managing local and global state
-- Organizing scalable project folders
-- Navigating between multiple screens
-- Passing data using dynamic routes
-- Sharing data across the application with Context API
-- Writing type-safe React Native code using TypeScript
-
----
-
-# 🎯 Internship Outcome
-
-By the end of Week 1, I successfully transformed a simple React Native application into a complete **Mini Meal Tracker**, applying everything learned throughout the onboarding process.
-
-This project strengthened my understanding of modern React Native development and provided hands-on experience with building structured, reusable, and scalable mobile applications.
-
----
-
-## 👨‍💻 Author
-
-**Abdullah**
-
-React & React Native Developer
-
-Completed as part of the **WriteO React Native Internship – Week 1 Onboarding**.
+- Supabase integration (auth + meals + image storage)
+- Calorie / nutrition tracking
+- Daily reminders for each meal
+- Weekly insights and charts
+- Dark mode

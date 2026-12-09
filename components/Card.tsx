@@ -1,34 +1,24 @@
 import { ReactNode } from "react";
-import { StyleSheet, View } from "react-native";
+import { StyleProp, StyleSheet, View, ViewStyle } from "react-native";
+
+import { colors, radius, shadow } from "@/constants/theme";
 
 type CardProps = {
   children: ReactNode;
+  style?: StyleProp<ViewStyle>;
 };
 
-export default function Card({ children }: CardProps) {
-  return (
-    <View style={styles.card}>
-      {children}
-    </View>
-  );
+export default function Card({ children, style }: CardProps) {
+  return <View style={[styles.card, style]}>{children}</View>;
 }
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: "#FFFFFF",
-
+    backgroundColor: colors.surface,
     padding: 20,
-
-    borderRadius: 18,
-
-    shadowColor: "#000",
-    shadowOffset: {
-      width: 0,
-      height: 5,
-    },
-    shadowOpacity: 0.08,
-    shadowRadius: 10,
-
-    elevation: 6,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.line,
+    ...shadow.card,
   },
 });

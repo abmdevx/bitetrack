@@ -1,30 +1,75 @@
-import { View, Text, Pressable, StyleSheet } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+
+import CategoryBadge from "@/components/CategoryBadge";
+import FoodImage from "@/components/FoodImage";
+import { colors, radius, shadow, type } from "@/constants/theme";
+import { MealType } from "@/types/meal";
+import { formatShortDate, formatTime } from "@/utils/date";
 
 type MealItemProps = {
   name: string;
-  type: "Breakfast" | "Lunch" | "Dinner";
+  type: MealType;
   notes?: string;
+  time?: string;
+  /** When provided, the date is shown next to the time (e.g. on Home). */
+  date?: string;
+  imageUri?: string;
   onPress?: () => void;
   onDelete?: () => void;
 };
-export default function MealItem({name, type, notes, onPress, onDelete}: MealItemProps) {
+
+export default function MealItem({
+  name,
+  type: mealType,
+  notes,
+  time,
+  date,
+  imageUri,
+  onPress,
+  onDelete,
+}: MealItemProps) {
+  const when = [date ? formatShortDate(date) : null, time ? formatTime(time) : null]
+    .filter(Boolean)
+    .join(" at ");
+
   return (
-    <Pressable style={styles.container} onPress={onPress}>
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${name}, ${mealType}`}
+      style={({ pressed }) => [styles.container, pressed && styles.pressed]}
+      onPress={onPress}
+    >
+      <FoodImage uri={imageUri} type={mealType} style={styles.thumb} />
+
       <View style={styles.info}>
-        <Text style={styles.name}>{name}</Text>
-        {notes && (
-          <Text style={styles.notes}>{notes}</Text>
-        )}
-        <View style={styles.typeContainer}>
-          <Ionicons name="restaurant-outline" size={16} color="#666" />
-          <Text style={styles.type}>{type}</Text>
+        <Text style={styles.name} numberOfLines={1}>
+          {name}
+        </Text>
+
+        <View style={styles.metaRow}>
+          <CategoryBadge type={mealType} size="sm" />
+          {!!when && <Text style={styles.when}>{when}</Text>}
         </View>
+
+        {!!notes && (
+          <Text style={styles.notes} numberOfLines={1}>
+            {notes}
+          </Text>
+        )}
       </View>
 
-      <Pressable style={styles.deleteButton} onPress={onDelete}>
-        <Ionicons name="trash-outline" size={22} color="#ef4444" />
-      </Pressable>
+      {onDelete && (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`Delete ${name}`}
+          style={styles.deleteButton}
+          onPress={onDelete}
+          hitSlop={6}
+        >
+          <Ionicons name="trash-outline" size={20} color={colors.muted} />
+        </Pressable>
+      )}
     </Pressable>
   );
 }
@@ -32,43 +77,54 @@ export default function MealItem({name, type, notes, onPress, onDelete}: MealIte
 const styles = StyleSheet.create({
   container: {
     flexDirection: "row",
-    justifyContent: "space-between",
     alignItems: "center",
-    backgroundColor: "#fff",
-    padding: 16,
-    borderRadius: 12,
-    marginBottom: 12,
-    elevation: 2,
+    gap: 14,
+    backgroundColor: colors.surface,
+    padding: 10,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.line,
+    marginBottom: 10,
+    ...shadow.card,
   },
-
+  pressed: {
+    opacity: 0.9,
+    transform: [{ scale: 0.99 }],
+  },
+  thumb: {
+    width: 76,
+    height: 76,
+    borderRadius: radius.md,
+  },
   info: {
     flex: 1,
-  },
-
-  name: {
-    fontSize: 18,
-    fontWeight: "600",
-  },
-
-  typeContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginTop: 6,
     gap: 6,
   },
-
-  type: {
-    color: "#666",
-    fontSize: 14,
+  name: {
+    ...type.title,
+    fontSize: 18,
+    lineHeight: 24,
   },
-
-  deleteButton: {
-    padding: 8,
+  metaRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    flexWrap: "wrap",
   },
-
+  when: {
+    fontSize: 13,
+    color: colors.muted,
+  },
   notes: {
-    marginTop: 4,
-    color: "#666",
-    fontSize: 14,
+    fontSize: 13,
+    color: colors.muted,
+  },
+  deleteButton: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    alignItems: "center",
+    justifyContent: "center",
+    marginRight: 2,
   },
 });

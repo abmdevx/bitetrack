@@ -1,0 +1,304 @@
+import { useLocalSearchParams } from "expo-router";
+import { useState } from "react";
+import {
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+
+import ConfirmDialog from "@/components/ConfirmDialog";
+import DateField from "@/components/DateField";
+import EmptyState from "@/components/EmptyState";
+import Header from "@/components/Header";
+import ImagePickerField from "@/components/ImagePickerField";
+import InputField from "@/components/InputField";
+import MealTypeOption from "@/components/MealTypeOption";
+import PrimaryButton from "@/components/PrimaryButton";
+import { Skeleton } from "@/components/Skeleton";
+import TimeField from "@/components/TimeField";
+import { MEAL_TYPES } from "@/constants/meals";
+import { colors } from "@/constants/theme";
+import { useMeals } from "@/context/MealContext";
+import { useToast } from "@/context/ToastContext";
+import { useGoBack } from "@/hooks/useGoBack";
+import { Meal, MealType } from "@/types/meal";
+import { isISODate, nowTime, todayISO } from "@/utils/date";
+
+const NAME_MAX = 40;
+const NOTES_MAX = 200;
+
+/**
+ * Add / Edit meal (presented as a modal).
+ *  - `/meal-form`                      -> add
+ *  - `/meal-form?id=...`               -> edit
+ *  - `/meal-form?type=Dinner&date=...` -> add with presets (used by the Home plates)
+ */
+export default function MealFormRoute() {
+  const goBack = useGoBack();
+  const params = useLocalSearchParams<{ id?: string; type?: string; date?: string }>();
+  const { getMeal, isLoading } = useMeals();
+
+  const existing = params.id ? getMeal(params.id) : undefined;
+
+  if (params.id && isLoading) {
+    return (
+      <SafeAreaView style={styles.container}>
+        <View style={styles.content}>
+          <Skeleton width={180} height={34} />
+          <Skeleton height={170} borderRadius={22} />
+          <Skeleton height={54} borderRadius={16} />
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  if (params.id && !existing) {
+    return (
+      <SafeAreaView style={styles.container}>
+        <EmptyState
+          icon="alert-circle-outline"
+          title="Meal not found"
+          message="This meal may have been deleted, or the app was restarted."
+          actionLabel="Back to diary"
+          onActionPress={() => goBack()}
+        />
+      </SafeAreaView>
+    );
+  }
+
+  const presetType = MEAL_TYPES.find((t) => t === params.type);
+  const presetDate = params.date && isISODate(params.date) ? params.date : undefined;
+
+  return <MealForm existing={existing} presetType={presetType} presetDate={presetDate} />;
+}
+
+type MealFormProps = {
+  existing?: Meal;
+  presetType?: MealType;
+  presetDate?: string;
+};
+
+function MealForm({ existing, presetType, presetDate }: MealFormProps) {
+  const goBack = useGoBack();
+  const { addMeal, updateMeal } = useMeals();
+  const { showToast } = useToast();
+  const isEditing = !!existing;
+
+  // Initial values (also used to detect unsaved changes).
+  const [initial] = useState(() => ({
+    name: existing?.name ?? "",
+    type: (existing?.type ?? presetType ?? null) as MealType | null,
+    date: existing?.date ?? presetDate ?? todayISO(),
+    time: existing?.time ?? nowTime(),
+    imageUri: existing?.imageUri,
+    notes: existing?.notes ?? "",
+  }));
+
+  const [name, setName] = useState(initial.name);
+  const [type, setType] = useState<MealType | null>(initial.type);
+  const [date, setDate] = useState(initial.date);
+  const [time, setTime] = useState(initial.time);
+  const [imageUri, setImageUri] = useState<string | undefined>(initial.imageUri);
+  const [notes, setNotes] = useState(initial.notes);
+
+  const [errors, setErrors] = useState<{ name?: string; type?: string }>({});
+  const [confirmDiscard, setConfirmDiscard] = useState(false);
+
+  const isDirty =
+    name !== initial.name ||
+    type !== initial.type ||
+    date !== initial.date ||
+    time !== initial.time ||
+    imageUri !== initial.imageUri ||
+    notes !== initial.notes;
+
+  const handleClose = () => {
+    if (isDirty) setConfirmDiscard(true);
+    else goBack();
+  };
+
+  const handleSave = () => {
+    const trimmedName = name.trim();
+    const nextErrors: { name?: string; type?: string } = {};
+    if (!trimmedName) nextErrors.name = "Give your meal a name.";
+    if (!type) nextErrors.type = "Pick a category.";
+
+    setErrors(nextErrors);
+    if (nextErrors.name || nextErrors.type || !type) return;
+
+    const input = {
+      name: trimmedName,
+      type,
+      date,
+      time,
+      imageUri,
+      notes: notes.trim() || undefined,
+    };
+
+    if (existing) {
+      updateMeal(existing.id, input);
+      showToast("Changes saved");
+    } else {
+      addMeal(input);
+      showToast("Meal added to your diary");
+    }
+    goBack();
+  };
+
+  return (
+    <SafeAreaView style={styles.container} edges={["top", "bottom"]}>
+      <KeyboardAvoidingView
+        style={styles.flex}
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
+      >
+        <View style={styles.headerWrap}>
+          <Header
+            title={isEditing ? "Edit meal" : "Add meal"}
+            showBackButton
+            closeIcon
+            onBackPress={handleClose}
+          />
+        </View>
+
+        <ScrollView
+          contentContainerStyle={styles.content}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+        >
+          <ImagePickerField value={imageUri} onChange={setImageUri} />
+
+          <InputField
+            label="Meal name"
+            placeholder="e.g. Avocado toast"
+            value={name}
+            onChangeText={(text) => {
+              setName(text);
+              if (errors.name) setErrors((e) => ({ ...e, name: undefined }));
+            }}
+            maxLength={NAME_MAX}
+            error={errors.name}
+          />
+
+          <View style={styles.group}>
+            <Text style={styles.label}>Category</Text>
+            <View style={styles.types} accessibilityRole="radiogroup">
+              {MEAL_TYPES.map((option) => (
+                <MealTypeOption
+                  key={option}
+                  label={option}
+                  selected={type === option}
+                  onPress={() => {
+                    setType(option);
+                    if (errors.type) setErrors((e) => ({ ...e, type: undefined }));
+                  }}
+                />
+              ))}
+            </View>
+            {!!errors.type && <Text style={styles.error}>{errors.type}</Text>}
+          </View>
+
+          <View style={styles.row}>
+            <DateField value={date} onChange={setDate} />
+            <TimeField value={time} onChange={setTime} />
+          </View>
+
+          <InputField
+            label="Notes (optional)"
+            placeholder="Ingredients, portion, how it tasted…"
+            value={notes}
+            onChangeText={setNotes}
+            maxLength={NOTES_MAX}
+            multiline
+            showCounter
+          />
+        </ScrollView>
+
+        <View style={styles.footer}>
+          <PrimaryButton
+            title={isEditing ? "Save changes" : "Add meal"}
+            icon={isEditing ? "checkmark" : "add"}
+            onPress={handleSave}
+          />
+        </View>
+      </KeyboardAvoidingView>
+
+      <ConfirmDialog
+        visible={confirmDiscard}
+        title="Discard changes?"
+        message="You have unsaved changes. If you leave now, they will be lost."
+        confirmLabel="Discard"
+        cancelLabel="Keep editing"
+        destructive
+        icon="close-circle-outline"
+        onCancel={() => setConfirmDiscard(false)}
+        onConfirm={() => {
+          setConfirmDiscard(false);
+          goBack();
+        }}
+      />
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: colors.cream,
+  },
+  flex: {
+    flex: 1,
+  },
+  headerWrap: {
+    paddingHorizontal: 20,
+    paddingTop: 16,
+    width: "100%",
+    maxWidth: 640,
+    alignSelf: "center",
+  },
+  content: {
+    padding: 20,
+    paddingTop: 4,
+    paddingBottom: 24,
+    gap: 20,
+    width: "100%",
+    maxWidth: 640,
+    alignSelf: "center",
+  },
+  group: {
+    gap: 8,
+  },
+  label: {
+    fontSize: 14,
+    fontWeight: "700",
+    color: colors.ink,
+  },
+  types: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 10,
+  },
+  row: {
+    flexDirection: "row",
+    gap: 12,
+  },
+  error: {
+    fontSize: 13,
+    color: colors.danger,
+    fontWeight: "500",
+  },
+  footer: {
+    paddingHorizontal: 20,
+    paddingTop: 12,
+    paddingBottom: 12,
+    borderTopWidth: 1,
+    borderTopColor: colors.line,
+    backgroundColor: colors.cream,
+    width: "100%",
+    maxWidth: 640,
+    alignSelf: "center",
+  },
+});
