@@ -1,4 +1,4 @@
-<p align="center">
+ <p align="center">
   <img src="assets/images/logo/bitetrack-icon.svg" alt="BiteTrack logo" width="120" />
 </p>
 
@@ -9,10 +9,10 @@
 </p>
 
 <p align="center">
-  <img alt="Expo SDK 54" src="https://img.shields.io/badge/Expo-SDK%2054-000020?logo=expo&logoColor=white" />
-  <img alt="React Native 0.81" src="https://img.shields.io/badge/React%20Native-0.81-61DAFB?logo=react&logoColor=black" />
-  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-5.9-3178C6?logo=typescript&logoColor=white" />
-  <img alt="Expo Router" src="https://img.shields.io/badge/Expo%20Router-6-4D6A52" />
+  <img alt="Expo SDK 58" src="https://img.shields.io/badge/Expo-SDK%2058-000020?logo=expo&logoColor=white" />
+  <img alt="React Native 0.88" src="https://img.shields.io/badge/React%20Native-0.88-61DAFB?logo=react&logoColor=black" />
+  <img alt="TypeScript 6.0" src="https://img.shields.io/badge/TypeScript-6.0-3178C6?logo=typescript&logoColor=white" />
+  <img alt="Expo Router 58" src="https://img.shields.io/badge/Expo%20Router-58-4D6A52" />
   <img alt="Status" src="https://img.shields.io/badge/status-UI%20phase-E48A4B" />
 </p>
 
@@ -37,13 +37,13 @@ Everything currently runs on **local mock data and React Context** — there is 
 
 | Area | Tools |
 | --- | --- |
-| Framework | React Native 0.81, React 19, Expo SDK 54 |
-| Language | TypeScript |
-| Navigation | Expo Router (file-based routing, bottom tabs, modal route) |
+| Framework | React Native 0.88, React 19.3, Expo SDK 58 |
+| Language | TypeScript 6.0 |
+| Navigation | Expo Router 58 (file-based routing, bottom tabs, modal route) |
 | State | React Context API (`MealContext`, `ToastContext`) |
 | Media | `expo-image`, `expo-image-picker` |
 | UI | `@expo/vector-icons`, `react-native-reanimated`, `react-native-gesture-handler`, `react-native-safe-area-context` |
-| Tooling | ESLint (`eslint-config-expo`), React Compiler and typed routes enabled |
+| Tooling | ESLint 9, `eslint-config-expo` 58, React Compiler and typed routes enabled |
 
 ## 🚀 Getting Started
 
@@ -89,7 +89,7 @@ npx expo start -c
 
 ## 🗂️ Project Structure
 
-```
+```text
 app/
 ├── _layout.tsx            # Providers + root Stack
 ├── (tabs)/
