@@ -89,29 +89,44 @@ npx expo start -c
 
 ## 🗂️ Project Structure
 
-```text
-app/
-├── _layout.tsx            # Providers + root Stack
-├── (tabs)/
-│   ├── _layout.tsx        # Bottom tab bar
-│   ├── index.tsx          # Home dashboard
-│   ├── diary.tsx          # Meal diary
-│   └── profile.tsx        # Profile & stats
-├── meal/[id].tsx          # Meal details
-└── meal-form.tsx          # Add / edit meal (modal)
+Application code lives in `src/`. The `@/` import alias points to `src/`, so `@/components` means `src/components`.
 
-components/                # Reusable UI (Card, Header, MealItem, pickers, sheets…)
-constants/                 # Theme tokens and meal category metadata
-context/                   # MealContext and ToastContext
-data/mockMeals.ts          # Local mock data
-hooks/  types/  utils/
-assets/images/             # App icons, splash, favicons
-assets/images/logo/        # Editable logo sources (SVG) and lockup
+```text
+BiteTrack/
+├── src/
+│   ├── app/                    # Expo Router: routes only (thin files that re-export a screen)
+│   │   ├── _layout.tsx         #   Providers + root Stack
+│   │   ├── (tabs)/             #   Bottom tabs: _layout, index, diary, profile
+│   │   ├── meal/[id].tsx       #   Meal details route
+│   │   └── meal-form.tsx       #   Add / edit meal route (modal)
+│   ├── screens/                # The actual screen UI, grouped by feature
+│   │   ├── home/               #   HomeScreen
+│   │   ├── diary/              #   DiaryScreen
+│   │   ├── profile/            #   ProfileScreen
+│   │   └── meals/              #   MealDetailScreen, MealFormScreen
+│   ├── components/             # Reusable UI (import everything from "@/components")
+│   │   ├── common/             #   BottomSheet, ConfirmDialog
+│   │   ├── home/               #   TodayTable
+│   │   ├── navigation/         #   TabBarIcon
+│   │   ├── skeletons/          #   Loading placeholders
+│   │   └── index.ts            #   Barrel file
+│   ├── contexts/               # MealContext, ToastContext
+│   ├── hooks/                  # Custom hooks (useGoBack)
+│   ├── config/                 # theme, meal categories, Supabase client
+│   ├── data/                   # Local mock data
+│   ├── types/                  # TypeScript types
+│   └── utils/                  # Date and meal helpers
+├── assets/images/              # App icons, splash, favicons
+├── assets/images/logo/         # Editable logo sources (SVG) and lockup
+├── app.json                    # Expo configuration
+└── .env.example                # Environment variable template
 ```
+
+> **Why `src/app` has such small files:** Expo Router turns every file inside `src/app` into a route, so the folder is kept for navigation only. Each route file is one line that re-exports a screen from `src/screens`, which keeps the structure close to a classic `screens/` + `components/` layout.
 
 ## 🎨 Design System
 
-All design tokens live in [`constants/theme.ts`](constants/theme.ts): a warm cream surface palette, sage green as the primary colour, and orange used sparingly as an accent. Headlines and big numbers use a serif display font; body text uses the system font.
+All design tokens live in [`src/config/theme.ts`](src/config/theme.ts): a warm cream surface palette, sage green as the primary colour, and orange used sparingly as an accent. Headlines and big numbers use a serif display font; body text uses the system font.
 
 | Role | Colour |
 | --- | --- |

@@ -1,0 +1,97 @@
+import { Ionicons } from "@expo/vector-icons";
+import { StyleSheet, Text, View } from "react-native";
+
+import PrimaryButton from "@/components/PrimaryButton";
+import { colors, type } from "@/config/theme";
+
+type EmptyStateProps = {
+  icon?: keyof typeof Ionicons.glyphMap;
+  title: string;
+  message: string;
+  actionLabel?: string;
+  onActionPress?: () => void;
+  actionIcon?: keyof typeof Ionicons.glyphMap;
+};
+
+/** An empty plate: concentric rings around an icon, then what to do next. */
+export default function EmptyState({
+  icon = "restaurant-outline",
+  title,
+  message,
+  actionLabel,
+  onActionPress,
+  actionIcon,
+}: EmptyStateProps) {
+  return (
+    <View style={styles.container}>
+      <View style={styles.outerRing}>
+        <View style={styles.innerRing}>
+          <Ionicons name={icon} size={34} color={colors.sageDark} />
+        </View>
+        <View style={styles.dot} />
+      </View>
+
+      <Text style={styles.title}>{title}</Text>
+      <Text style={styles.message}>{message}</Text>
+
+      {actionLabel && onActionPress && (
+        <PrimaryButton
+          title={actionLabel}
+          onPress={onActionPress}
+          icon={actionIcon}
+          style={styles.button}
+        />
+      )}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    alignItems: "center",
+    paddingHorizontal: 32,
+    paddingVertical: 40,
+  },
+  outerRing: {
+    width: 132,
+    height: 132,
+    borderRadius: 66,
+    backgroundColor: colors.sageWash,
+    borderWidth: 1.5,
+    borderColor: colors.line,
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 24,
+  },
+  innerRing: {
+    width: 88,
+    height: 88,
+    borderRadius: 44,
+    backgroundColor: colors.sageTint,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  dot: {
+    position: "absolute",
+    top: 14,
+    right: 18,
+    width: 14,
+    height: 14,
+    borderRadius: 7,
+    backgroundColor: colors.orange,
+  },
+  title: {
+    ...type.title,
+    textAlign: "center",
+  },
+  message: {
+    ...type.body,
+    textAlign: "center",
+    marginTop: 8,
+    maxWidth: 300,
+  },
+  button: {
+    marginTop: 24,
+    alignSelf: "stretch",
+  },
+});
