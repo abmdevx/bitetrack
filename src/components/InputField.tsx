@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import { Ref, useState } from "react";
+import { Ref, useState, ComponentRef } from "react";
 import {
   KeyboardTypeOptions,
   Pressable,
@@ -37,7 +37,7 @@ type InputFieldProps = Pick<
   /** Password field: hides the text and adds a show/hide eye button. */
   secureTextEntry?: boolean;
   /** Lets a screen focus this input, e.g. from the previous field's Enter key. */
-  inputRef?: Ref<TextInput>;
+  inputRef?: Ref<ComponentRef<typeof TextInput>>;
 };
 
 export default function InputField({
