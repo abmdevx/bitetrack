@@ -1,16 +1,27 @@
 import { Ionicons } from "@expo/vector-icons";
-import { useState } from "react";
+import { Ref, useState } from "react";
 import {
   KeyboardTypeOptions,
+  Pressable,
   StyleSheet,
   Text,
   TextInput,
+  TextInputProps,
   View,
 } from "react-native";
 
 import { colors, radius } from "@/config/theme";
 
-type InputFieldProps = {
+type InputFieldProps = Pick<
+  TextInputProps,
+  | "autoCapitalize"
+  | "autoCorrect"
+  | "autoComplete"
+  | "textContentType"
+  | "returnKeyType"
+  | "onSubmitEditing"
+  | "editable"
+> & {
   placeholder: string;
   value: string;
   onChangeText: (text: string) => void;
@@ -23,6 +34,10 @@ type InputFieldProps = {
   /** Show a "12/100" counter (needs maxLength). */
   showCounter?: boolean;
   autoFocus?: boolean;
+  /** Password field: hides the text and adds a show/hide eye button. */
+  secureTextEntry?: boolean;
+  /** Lets a screen focus this input, e.g. from the previous field's Enter key. */
+  inputRef?: Ref<TextInput>;
 };
 
 export default function InputField({
@@ -37,8 +52,18 @@ export default function InputField({
   icon,
   showCounter,
   autoFocus,
+  secureTextEntry,
+  inputRef,
+  editable = true,
+  autoCapitalize,
+  autoCorrect,
+  autoComplete,
+  textContentType,
+  returnKeyType,
+  onSubmitEditing,
 }: InputFieldProps) {
   const [focused, setFocused] = useState(false);
+  const [passwordHidden, setPasswordHidden] = useState(true);
 
   return (
     <View style={styles.wrapper}>
@@ -50,6 +75,7 @@ export default function InputField({
           multiline && styles.fieldMultiline,
           focused && styles.fieldFocused,
           !!error && styles.fieldError,
+          !editable && styles.fieldDisabled,
         ]}
       >
         {icon && (
@@ -62,6 +88,7 @@ export default function InputField({
         )}
 
         <TextInput
+          ref={inputRef}
           placeholder={placeholder}
           placeholderTextColor="#A39F91"
           value={value}
@@ -70,11 +97,34 @@ export default function InputField({
           maxLength={maxLength}
           multiline={multiline}
           autoFocus={autoFocus}
+          editable={editable}
+          secureTextEntry={secureTextEntry && passwordHidden}
+          autoCapitalize={autoCapitalize}
+          autoCorrect={autoCorrect}
+          autoComplete={autoComplete}
+          textContentType={textContentType}
+          returnKeyType={returnKeyType}
+          onSubmitEditing={onSubmitEditing}
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
           style={[styles.input, multiline && styles.inputMultiline]}
           textAlignVertical={multiline ? "top" : "center"}
         />
+
+        {secureTextEntry && (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={passwordHidden ? "Show password" : "Hide password"}
+            onPress={() => setPasswordHidden((hidden) => !hidden)}
+            hitSlop={10}
+          >
+            <Ionicons
+              name={passwordHidden ? "eye-outline" : "eye-off-outline"}
+              size={20}
+              color={colors.muted}
+            />
+          </Pressable>
+        )}
       </View>
 
       <View style={styles.footer}>
@@ -121,6 +171,9 @@ const styles = StyleSheet.create({
   },
   fieldError: {
     borderColor: colors.danger,
+  },
+  fieldDisabled: {
+    opacity: 0.6,
   },
   iconTop: {
     marginTop: 2,

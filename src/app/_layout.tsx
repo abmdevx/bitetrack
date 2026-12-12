@@ -17,6 +17,7 @@ export default function RootLayout() {
           }}
         >
           <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="(auth)" />
           <Stack.Screen name="meal/[id]" />
           <Stack.Screen
             name="meal-form"
