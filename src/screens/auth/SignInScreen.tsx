@@ -1,5 +1,6 @@
+
 import { useRouter } from "expo-router";
-import { ComponentRef, useRef, useState } from "react";
+import { useRef, useState, type ComponentRef } from "react";
 import { TextInput } from "react-native";
 
 import {
@@ -9,12 +10,14 @@ import {
   InputField,
   PrimaryButton,
 } from "@/components";
+import { useAuth } from "@/hooks";
 import { validateEmail, validateSignInPassword } from "@/utils/validation";
 
 export default function SignInScreen() {
+  const { signIn } = useAuth();
   const router = useRouter();
   const passwordRef = useRef<ComponentRef<typeof TextInput>>(null);
-  
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
@@ -34,11 +37,21 @@ export default function SignInScreen() {
 
     setLoading(true);
 
-    // TODO (Supabase phase): replace this fake delay with the real sign-in call.
-    await new Promise((resolve) => setTimeout(resolve, 900));
-    setFormError("Sign in isn't connected to Supabase yet. This is a UI preview.");
+    try {
+      const response = await signIn({
+        email: email.trim(),
+        password,
+      });
 
-    setLoading(false);
+      if (!response.success) {
+        setFormError(response.message);
+        return;
+      }
+
+      router.replace("/(tabs)");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -85,7 +98,11 @@ export default function SignInScreen() {
 
       <FormError message={formError} />
 
-      <PrimaryButton title="Sign in" onPress={handleSignIn} loading={loading} />
+      <PrimaryButton
+        title="Sign in"
+        onPress={handleSignIn}
+        loading={loading}
+      />
 
       <AuthFooterLink
         text="No account yet?"
