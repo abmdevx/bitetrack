@@ -1,6 +1,7 @@
+import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useRef, useState, type ComponentRef } from "react";
-import { TextInput } from "react-native";
+import { StyleSheet, Text, TextInput, View } from "react-native";
 
 import {
   AuthFooterLink,
@@ -9,6 +10,7 @@ import {
   InputField,
   PrimaryButton,
 } from "@/components";
+import { colors, radius } from "@/config/theme";
 import { useAuth } from "@/hooks";
 import {
   PASSWORD_MIN_LENGTH,
@@ -39,8 +41,10 @@ export default function SignUpScreen() {
   const [errors, setErrors] = useState<FieldErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  /** True when Supabase wants the email confirmed before the user can sign in. */
+  const [needsConfirmation, setNeedsConfirmation] = useState(false);
 
-  /** Updates one field and clears that field's error as the user types. */
+  /** Clears one field's error as the user types in it. */
   const clearError = (field: keyof FieldErrors) => {
     if (errors[field]) {
       setErrors((e) => ({ ...e, [field]: undefined }));
@@ -76,11 +80,41 @@ export default function SignUpScreen() {
         return;
       }
 
-      router.replace("/(tabs)");
+      // "Confirm email" ON in Supabase: no session yet, so show the inbox card.
+      // "Confirm email" OFF: the user is already signed in and the route guard
+      // moves them to Home automatically, so nothing else to do here.
+      if (response.data.needsEmailConfirmation) {
+        setNeedsConfirmation(true);
+      }
     } finally {
       setLoading(false);
     }
   };
+
+  // Shown after sign-up when the email must be confirmed first.
+  if (needsConfirmation) {
+    return (
+      <AuthLayout
+        title="Check your inbox"
+        subtitle={`We sent a confirmation link to ${email.trim()}.`}
+      >
+        <View style={styles.successCard}>
+          <View style={styles.successIcon}>
+            <Ionicons name="mail-open-outline" size={32} color={colors.sageDark} />
+          </View>
+          <Text style={styles.successText}>
+            Open the email and tap the link to activate your account, then come back
+            here to sign in.
+          </Text>
+        </View>
+
+        <PrimaryButton
+          title="Back to sign in"
+          onPress={() => router.replace("/sign-in")}
+        />
+      </AuthLayout>
+    );
+  }
 
   return (
     <AuthLayout
@@ -184,3 +218,29 @@ export default function SignUpScreen() {
     </AuthLayout>
   );
 }
+
+const styles = StyleSheet.create({
+  successCard: {
+    alignItems: "center",
+    gap: 14,
+    padding: 22,
+    borderRadius: radius.lg,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.line,
+  },
+  successIcon: {
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    backgroundColor: colors.sageTint,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  successText: {
+    fontSize: 15,
+    lineHeight: 22,
+    textAlign: "center",
+    color: colors.inkSoft,
+  },
+});
