@@ -18,17 +18,25 @@ import { MEAL_TYPES, MEAL_TYPE_META } from "@/config/meals";
 import { colors, displayFont, radius, type } from "@/config/theme";
 import { useMeals } from "@/contexts/MealContext";
 import { useToast } from "@/contexts/ToastContext";
+import { useAuth } from "@/hooks";
+import { updateDisplayName } from "@/services/authService";
 import { countByType, getStreak } from "@/utils/meals";
+import { getDisplayName } from "@/utils/user";
 
 type PendingAction = "clear" | "reset" | null;
 
 export default function ProfileScreen() {
-  const { meals, isLoading, profileName, setProfileName, clearMeals, resetMeals } = useMeals();
+  const { meals, isLoading, clearMeals, resetMeals } = useMeals();
+  const { user, signOut } = useAuth();
   const { showToast } = useToast();
 
+  const displayName = getDisplayName(user);
+
   const [editing, setEditing] = useState(false);
-  const [nameDraft, setNameDraft] = useState(profileName);
+  const [nameDraft, setNameDraft] = useState(displayName);
+  const [savingName, setSavingName] = useState(false);
   const [pending, setPending] = useState<PendingAction>(null);
+  const [signOutOpen, setSignOutOpen] = useState(false);
 
   const counts = countByType(meals);
   const daysTracked = new Set(meals.map((m) => m.date)).size;
@@ -36,16 +44,38 @@ export default function ProfileScreen() {
   const maxCount = Math.max(1, ...MEAL_TYPES.map((t) => counts[t]));
 
   const openEditor = () => {
-    setNameDraft(profileName);
+    setNameDraft(displayName);
     setEditing(true);
   };
 
-  const saveName = () => {
+  const saveName = async () => {
     const trimmed = nameDraft.trim();
-    if (!trimmed) return;
-    setProfileName(trimmed);
+    if (!trimmed || savingName) return;
+
+    // Nothing changed: just close the sheet.
+    if (trimmed === displayName) {
+      setEditing(false);
+      return;
+    }
+
+    setSavingName(true);
+    const response = await updateDisplayName(trimmed);
+    setSavingName(false);
+
+    if (!response.success) {
+      showToast(response.message, "info");
+      return;
+    }
+
     setEditing(false);
     showToast("Name updated");
+  };
+
+  const handleSignOut = async () => {
+    setSignOutOpen(false);
+    const response = await signOut();
+    // On success the route guard moves you to the sign-in screen automatically.
+    if (!response.success) showToast(response.message, "info");
   };
 
   const confirmPending = () => {
@@ -66,12 +96,12 @@ export default function ProfileScreen() {
 
         <Card style={styles.identity}>
           <View style={styles.avatar}>
-            <Text style={styles.avatarText}>{(profileName.trim()[0] ?? "?").toUpperCase()}</Text>
+            <Text style={styles.avatarText}>{(displayName.trim()[0] ?? "?").toUpperCase()}</Text>
           </View>
 
           <View style={styles.identityText}>
             <Text style={styles.name} numberOfLines={1}>
-              {profileName}
+              {displayName}
             </Text>
             <Text style={styles.sub}>
               {isLoading
@@ -153,6 +183,16 @@ export default function ProfileScreen() {
             />
           </Card>
         </View>
+
+        <View style={styles.account}>
+          {!!user?.email && <Text style={styles.accountNote}>Signed in as {user.email}</Text>}
+          <PrimaryButton
+            title="Sign out"
+            icon="log-out-outline"
+            variant="secondary"
+            onPress={() => setSignOutOpen(true)}
+          />
+        </View>
       </ScrollView>
 
       <BottomSheet visible={editing} onClose={() => setEditing(false)} title="Your name">
@@ -165,7 +205,12 @@ export default function ProfileScreen() {
             icon="person-outline"
             autoFocus
           />
-          <PrimaryButton title="Save name" onPress={saveName} disabled={!nameDraft.trim()} />
+          <PrimaryButton
+            title="Save name"
+            onPress={saveName}
+            loading={savingName}
+            disabled={!nameDraft.trim()}
+          />
         </View>
       </BottomSheet>
 
@@ -182,6 +227,16 @@ export default function ProfileScreen() {
         confirmLabel={pending === "clear" ? "Clear meals" : "Restore"}
         onCancel={() => setPending(null)}
         onConfirm={confirmPending}
+      />
+
+      <ConfirmDialog
+        visible={signOutOpen}
+        title="Sign out?"
+        message="You will need to sign in again to see your meals."
+        confirmLabel="Sign out"
+        icon="log-out-outline"
+        onCancel={() => setSignOutOpen(false)}
+        onConfirm={handleSignOut}
       />
     </SafeAreaView>
   );
@@ -292,6 +347,14 @@ const styles = StyleSheet.create({
   actionNote: {
     ...type.body,
     fontSize: 14,
+    color: colors.muted,
+  },
+  account: {
+    gap: 10,
+  },
+  accountNote: {
+    fontSize: 13,
+    textAlign: "center",
     color: colors.muted,
   },
   sheetBody: {

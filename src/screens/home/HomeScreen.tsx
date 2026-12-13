@@ -16,12 +16,16 @@ import {
 import { MAIN_MEAL_TYPES } from "@/config/meals";
 import { colors, radius, type } from "@/config/theme";
 import { useMeals } from "@/contexts/MealContext";
+import { useAuth } from "@/hooks";
 import { formatLongDate, greeting, todayISO } from "@/utils/date";
 import { countMealsSince, getStreak } from "@/utils/meals";
+import { getDisplayName } from "@/utils/user";
 
 export default function HomeScreen() {
   const router = useRouter();
-  const { meals, isLoading, profileName } = useMeals();
+  const { meals, isLoading } = useMeals();
+  const { user } = useAuth();
+  const displayName = getDisplayName(user);
 
   const today = todayISO();
   const todayMeals = meals.filter((m) => m.date === today);
@@ -44,7 +48,7 @@ export default function HomeScreen() {
           <View style={styles.greetingWrap}>
             <Text style={styles.date}>{formatLongDate(today)}</Text>
             <Text style={styles.greeting} numberOfLines={2}>
-              {greeting()}, {profileName.split(" ")[0] || "there"}
+              {greeting()}, {displayName.split(" ")[0]}
             </Text>
           </View>
 
@@ -54,7 +58,7 @@ export default function HomeScreen() {
             onPress={() => router.push("/profile")}
             style={styles.avatar}
           >
-            <Text style={styles.avatarText}>{(profileName.trim()[0] ?? "?").toUpperCase()}</Text>
+            <Text style={styles.avatarText}>{(displayName.trim()[0] ?? "?").toUpperCase()}</Text>
           </Pressable>
         </View>
 

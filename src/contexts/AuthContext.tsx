@@ -1,4 +1,3 @@
-
 import type { Session, User } from "@supabase/supabase-js";
 import { createContext, useEffect, useState, type ReactNode } from "react";
 

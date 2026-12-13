@@ -17,7 +17,7 @@ export const signUp = asyncHandler(
     const { data, error } = await supabase.auth.signUp({
       email: input.email.trim(),
       password: input.password,
-      // Saved on the user; a database trigger can copy it into profiles.display_name.
+      // Saved on the user; the database trigger copies it into profiles.display_name.
       options: { data: { display_name: input.name.trim() } },
     });
     if (error) throw fromAuthError(error);
@@ -50,6 +50,12 @@ export const getCurrentSession = asyncHandler(async (): Promise<Session | null> 
   const { data, error } = await supabase.auth.getSession();
   if (error) throw fromAuthError(error);
   return data.session;
+});
+
+/** Saves the user's display name on their account. */
+export const updateDisplayName = asyncHandler(async (name: string) => {
+  const { error } = await supabase.auth.updateUser({ data: { display_name: name.trim() } });
+  if (error) throw fromAuthError(error);
 });
 
 /**
