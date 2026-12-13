@@ -15,15 +15,14 @@ import {
 } from "@/components";
 import { MAIN_MEAL_TYPES } from "@/config/meals";
 import { colors, radius, type } from "@/config/theme";
-import { useMeals } from "@/hooks/useMeals";
-import { useAuth } from "@/hooks";
+import { useAuth, useMeals } from "@/hooks";
 import { formatLongDate, greeting, todayISO } from "@/utils/date";
 import { countMealsSince, getStreak } from "@/utils/meals";
 import { getDisplayName } from "@/utils/user";
 
 export default function HomeScreen() {
   const router = useRouter();
-  const { meals, isLoading } = useMeals();
+  const { meals, isLoading, error, refresh } = useMeals();
   const { user } = useAuth();
   const displayName = getDisplayName(user);
 
@@ -62,96 +61,112 @@ export default function HomeScreen() {
           </Pressable>
         </View>
 
-        <Card style={styles.tableCard}>
-          <View style={styles.tableHeader}>
-            <Text style={styles.tableTitle}>Today&apos;s table</Text>
-            {isLoading ? (
-              <Skeleton width={110} height={14} />
-            ) : (
-              <Text style={styles.tableCaption}>
-                {loggedMain} of {MAIN_MEAL_TYPES.length} main meals
-              </Text>
-            )}
-          </View>
-
-          {isLoading ? (
-            <View style={styles.plateSkeletons}>
-              {[0, 1, 2, 3].map((i) => (
-                <View key={i} style={styles.plateSkeleton}>
-                  <Skeleton width={64} height={64} borderRadius={32} />
-                  <Skeleton width={48} height={12} />
-                </View>
-              ))}
-            </View>
-          ) : (
-            <TodayTable
-              meals={todayMeals}
-              onSlotPress={(mealType, meal) =>
-                meal
-                  ? router.push({ pathname: "/meal/[id]", params: { id: meal.id } })
-                  : logMeal(mealType)
-              }
+        {!isLoading && error ? (
+          // Loading failed: show one clear message instead of misleading empty plates and zeros.
+          <Card>
+            <EmptyState
+              icon="cloud-offline-outline"
+              title="Couldn’t load your meals"
+              message={error}
+              actionLabel="Try again"
+              actionIcon="refresh-outline"
+              onActionPress={refresh}
             />
-          )}
+          </Card>
+        ) : (
+          <>
+            <Card style={styles.tableCard}>
+              <View style={styles.tableHeader}>
+                <Text style={styles.tableTitle}>Today&apos;s table</Text>
+                {isLoading ? (
+                  <Skeleton width={110} height={14} />
+                ) : (
+                  <Text style={styles.tableCaption}>
+                    {loggedMain} of {MAIN_MEAL_TYPES.length} main meals
+                  </Text>
+                )}
+              </View>
 
-          <PrimaryButton
-            title="Log a meal"
-            icon="add"
-            onPress={() => logMeal()}
-            style={styles.logButton}
-          />
-        </Card>
+              {isLoading ? (
+                <View style={styles.plateSkeletons}>
+                  {[0, 1, 2, 3].map((i) => (
+                    <View key={i} style={styles.plateSkeleton}>
+                      <Skeleton width={64} height={64} borderRadius={32} />
+                      <Skeleton width={48} height={12} />
+                    </View>
+                  ))}
+                </View>
+              ) : (
+                <TodayTable
+                  meals={todayMeals}
+                  onSlotPress={(mealType, meal) =>
+                    meal
+                      ? router.push({ pathname: "/meal/[id]", params: { id: meal.id } })
+                      : logMeal(mealType)
+                  }
+                />
+              )}
 
-        <View style={styles.stats}>
-          {isLoading ? (
-            [0, 1, 2].map((i) => (
-              <Skeleton key={i} height={104} borderRadius={radius.lg} style={styles.statSkeleton} />
-            ))
-          ) : (
-            <>
-              <StatTile icon="restaurant-outline" value={todayMeals.length} label="Meals today" />
-              <StatTile icon="calendar-outline" value={countMealsSince(meals, 7)} label="Last 7 days" />
-              <StatTile icon="flame-outline" value={getStreak(meals)} label="Day streak" accent />
-            </>
-          )}
-        </View>
-
-        <View>
-          <SectionHeader
-            title="Recent meals"
-            actionLabel={meals.length > 0 ? "See diary" : undefined}
-            onActionPress={() => router.push("/diary")}
-          />
-
-          {isLoading ? (
-            <MealListSkeleton count={3} />
-          ) : recent.length === 0 ? (
-            <Card>
-              <EmptyState
-                title="Nothing on the table yet"
-                message="Log what you eat and your latest meals will show up here."
-                actionLabel="Log your first meal"
-                actionIcon="add"
-                onActionPress={() => logMeal()}
+              <PrimaryButton
+                title="Log a meal"
+                icon="add"
+                onPress={() => logMeal()}
+                style={styles.logButton}
               />
             </Card>
-          ) : (
-            recent.map((meal) => (
-              <MealItem
-                key={meal.id}
-                name={meal.name}
-                type={meal.type}
-                notes={meal.notes}
-                time={meal.time}
-                date={meal.date}
-                imageUri={meal.imageUri}
-                onPress={() =>
-                  router.push({ pathname: "/meal/[id]", params: { id: meal.id } })
-                }
+
+            <View style={styles.stats}>
+              {isLoading ? (
+                [0, 1, 2].map((i) => (
+                  <Skeleton key={i} height={104} borderRadius={radius.lg} style={styles.statSkeleton} />
+                ))
+              ) : (
+                <>
+                  <StatTile icon="restaurant-outline" value={todayMeals.length} label="Meals today" />
+                  <StatTile icon="calendar-outline" value={countMealsSince(meals, 7)} label="Last 7 days" />
+                  <StatTile icon="flame-outline" value={getStreak(meals)} label="Day streak" accent />
+                </>
+              )}
+            </View>
+
+            <View>
+              <SectionHeader
+                title="Recent meals"
+                actionLabel={meals.length > 0 ? "See diary" : undefined}
+                onActionPress={() => router.push("/diary")}
               />
-            ))
-          )}
-        </View>
+
+              {isLoading ? (
+                <MealListSkeleton count={3} />
+              ) : recent.length === 0 ? (
+                <Card>
+                  <EmptyState
+                    title="Nothing on the table yet"
+                    message="Log what you eat and your latest meals will show up here."
+                    actionLabel="Log your first meal"
+                    actionIcon="add"
+                    onActionPress={() => logMeal()}
+                  />
+                </Card>
+              ) : (
+                recent.map((meal) => (
+                  <MealItem
+                    key={meal.id}
+                    name={meal.name}
+                    type={meal.type}
+                    notes={meal.notes}
+                    time={meal.time}
+                    date={meal.date}
+                    imageUri={meal.imageUri}
+                    onPress={() =>
+                      router.push({ pathname: "/meal/[id]", params: { id: meal.id } })
+                    }
+                  />
+                ))
+              )}
+            </View>
+          </>
+        )}
       </ScrollView>
     </SafeAreaView>
   );

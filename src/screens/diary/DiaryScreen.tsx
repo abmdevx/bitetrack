@@ -15,8 +15,8 @@ import {
 } from "@/components";
 import { MEAL_TYPES } from "@/config/meals";
 import { colors, type } from "@/config/theme";
-import { useMeals } from "@/hooks/useMeals";
 import { useToast } from "@/contexts/ToastContext";
+import { useMeals } from "@/hooks";
 import { Meal, MealType } from "@/types/meal";
 import { groupMealsByDate, matchesQuery } from "@/utils/meals";
 
@@ -25,7 +25,7 @@ const FILTERS: Filter[] = ["All", ...MEAL_TYPES];
 
 export default function DiaryScreen() {
   const router = useRouter();
-  const { meals, isLoading, deleteMeal } = useMeals();
+  const { meals, isLoading, error, refresh, deleteMeal } = useMeals();
   const { showToast } = useToast();
 
   const [query, setQuery] = useState("");
@@ -43,15 +43,32 @@ export default function DiaryScreen() {
     setFilter("All");
   };
 
-  const confirmDelete = () => {
+  const confirmDelete = async () => {
     if (!mealToDelete) return;
-    deleteMeal(mealToDelete.id);
+
+    const meal = mealToDelete;
     setMealToDelete(null);
-    showToast("Meal deleted");
+
+    const response = await deleteMeal(meal.id);
+    if (response.success) showToast("Meal deleted");
+    else showToast(response.message, "info");
   };
 
   const renderEmpty = () => {
     if (isLoading) return <MealListSkeleton count={5} />;
+
+    if (error) {
+      return (
+        <EmptyState
+          icon="cloud-offline-outline"
+          title="Couldn’t load your meals"
+          message={error}
+          actionLabel="Try again"
+          actionIcon="refresh-outline"
+          onActionPress={refresh}
+        />
+      );
+    }
 
     if (isFiltering) {
       return (
@@ -84,7 +101,9 @@ export default function DiaryScreen() {
           subtitle={
             isLoading
               ? "Loading your meals…"
-              : `${filtered.length} ${filtered.length === 1 ? "meal" : "meals"}${isFiltering ? " found" : " logged"}`
+              : error
+                ? "Couldn’t load your meals"
+                : `${filtered.length} ${filtered.length === 1 ? "meal" : "meals"}${isFiltering ? " found" : " logged"}`
           }
           right={
             <Pressable
