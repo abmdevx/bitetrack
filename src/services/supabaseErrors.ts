@@ -1,6 +1,8 @@
-import type { AuthError } from "@supabase/supabase-js";
+import type { AuthError, PostgrestError } from "@supabase/supabase-js";
 
 import { ApiError } from "@/utils/ApiError";
+
+const GENERIC = "Something went wrong. Please try again.";
 
 /** Turns a Supabase auth error into an ApiError with a message a user can understand. */
 export function fromAuthError(error: AuthError): ApiError {
@@ -26,5 +28,33 @@ export function fromAuthError(error: AuthError): ApiError {
   if (error.name === "AuthRetryableFetchError") {
     return new ApiError("Can't reach the server. Check your internet connection.", "network_error");
   }
-  return new ApiError(error.message || "Something went wrong. Please try again.", code, error.status);
+  return new ApiError(error.message || GENERIC, code, error.status);
+}
+
+/** Turns a database (PostgREST) error into an ApiError with a message a user can understand. */
+export function fromDatabaseError(error: PostgrestError): ApiError {
+  const code = error.code;
+
+  switch (code) {
+    case "42501": // insufficient_privilege (missing grant or blocked by row level security)
+      return new ApiError("You don't have permission to do that.", code);
+    case "23502": // not_null_violation
+    case "23514": // check_violation
+    case "22P02": // invalid_text_representation
+    case "22007": // invalid_datetime_format
+    case "22008": // datetime_field_overflow
+      return new ApiError("Some of the meal details are not valid. Please check and try again.", code);
+    case "PGRST116": // a single row was expected but none was found
+      return new ApiError("That meal could not be found. It may have been deleted.", code);
+    case "PGRST301": // JWT expired / invalid
+      return new ApiError("Your session has expired. Please sign in again.", code);
+  }
+
+  if (/network|fetch/i.test(error.message)) {
+    return new ApiError("Can't reach the server. Check your internet connection.", "network_error");
+  }
+
+  // Unknown database error: keep the details for the developer, show a generic message.
+  if (typeof __DEV__ !== "undefined" && __DEV__) console.error(error);
+  return new ApiError(GENERIC, code);
 }

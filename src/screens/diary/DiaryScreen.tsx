@@ -15,7 +15,7 @@ import {
 } from "@/components";
 import { MEAL_TYPES } from "@/config/meals";
 import { colors, type } from "@/config/theme";
-import { useMeals } from "@/contexts/MealContext";
+import { useMeals } from "@/hooks/useMeals";
 import { useToast } from "@/contexts/ToastContext";
 import { Meal, MealType } from "@/types/meal";
 import { groupMealsByDate, matchesQuery } from "@/utils/meals";

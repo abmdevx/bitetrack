@@ -15,7 +15,7 @@ import {
 } from "@/components";
 import { MAIN_MEAL_TYPES } from "@/config/meals";
 import { colors, radius, type } from "@/config/theme";
-import { useMeals } from "@/contexts/MealContext";
+import { useMeals } from "@/hooks/useMeals";
 import { useAuth } from "@/hooks";
 import { formatLongDate, greeting, todayISO } from "@/utils/date";
 import { countMealsSince, getStreak } from "@/utils/meals";

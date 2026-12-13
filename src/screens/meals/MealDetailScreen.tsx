@@ -13,7 +13,7 @@ import {
   Skeleton,
 } from "@/components";
 import { colors, radius, shadow, type } from "@/config/theme";
-import { useMeals } from "@/contexts/MealContext";
+import { useMeals } from "@/hooks/useMeals";
 import { useToast } from "@/contexts/ToastContext";
 import { useGoBack } from "@/hooks";
 import { formatLongDate, formatShortDate, formatTime } from "@/utils/date";

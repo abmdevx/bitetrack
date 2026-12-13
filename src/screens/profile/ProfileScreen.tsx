@@ -16,17 +16,14 @@ import {
 } from "@/components";
 import { MEAL_TYPES, MEAL_TYPE_META } from "@/config/meals";
 import { colors, displayFont, radius, type } from "@/config/theme";
-import { useMeals } from "@/contexts/MealContext";
 import { useToast } from "@/contexts/ToastContext";
-import { useAuth } from "@/hooks";
+import { useAuth, useMeals } from "@/hooks";
 import { updateDisplayName } from "@/services/authService";
 import { countByType, getStreak } from "@/utils/meals";
 import { getDisplayName } from "@/utils/user";
 
-type PendingAction = "clear" | "reset" | null;
-
 export default function ProfileScreen() {
-  const { meals, isLoading, clearMeals, resetMeals } = useMeals();
+  const { meals, isLoading, error } = useMeals();
   const { user, signOut } = useAuth();
   const { showToast } = useToast();
 
@@ -35,7 +32,6 @@ export default function ProfileScreen() {
   const [editing, setEditing] = useState(false);
   const [nameDraft, setNameDraft] = useState(displayName);
   const [savingName, setSavingName] = useState(false);
-  const [pending, setPending] = useState<PendingAction>(null);
   const [signOutOpen, setSignOutOpen] = useState(false);
 
   const counts = countByType(meals);
@@ -78,17 +74,6 @@ export default function ProfileScreen() {
     if (!response.success) showToast(response.message, "info");
   };
 
-  const confirmPending = () => {
-    if (pending === "clear") {
-      clearMeals();
-      showToast("All meals cleared", "info");
-    } else if (pending === "reset") {
-      resetMeals();
-      showToast("Sample meals restored");
-    }
-    setPending(null);
-  };
-
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
@@ -106,9 +91,11 @@ export default function ProfileScreen() {
             <Text style={styles.sub}>
               {isLoading
                 ? "Loading…"
-                : meals.length === 0
-                  ? "No meals logged yet"
-                  : `${meals.length} ${meals.length === 1 ? "meal" : "meals"} across ${daysTracked} ${daysTracked === 1 ? "day" : "days"}`}
+                : error
+                  ? "Couldn’t load your meals"
+                  : meals.length === 0
+                    ? "No meals logged yet"
+                    : `${meals.length} ${meals.length === 1 ? "meal" : "meals"} across ${daysTracked} ${daysTracked === 1 ? "day" : "days"}`}
             </Text>
           </View>
 
@@ -162,28 +149,6 @@ export default function ProfileScreen() {
           </Card>
         </View>
 
-        <View>
-          <SectionHeader title="Your data" />
-          <Card style={styles.actions}>
-            <Text style={styles.actionNote}>
-              Meals are stored on this device only for now and reset when the app restarts.
-            </Text>
-            <PrimaryButton
-              title="Restore sample meals"
-              icon="refresh-outline"
-              variant="secondary"
-              onPress={() => setPending("reset")}
-            />
-            <PrimaryButton
-              title="Clear all meals"
-              icon="trash-outline"
-              variant="danger"
-              disabled={meals.length === 0}
-              onPress={() => setPending("clear")}
-            />
-          </Card>
-        </View>
-
         <View style={styles.account}>
           {!!user?.email && <Text style={styles.accountNote}>Signed in as {user.email}</Text>}
           <PrimaryButton
@@ -213,21 +178,6 @@ export default function ProfileScreen() {
           />
         </View>
       </BottomSheet>
-
-      <ConfirmDialog
-        visible={pending !== null}
-        destructive={pending === "clear"}
-        icon={pending === "reset" ? "refresh-outline" : undefined}
-        title={pending === "clear" ? "Clear all meals?" : "Restore sample meals?"}
-        message={
-          pending === "clear"
-            ? "Every meal in your diary will be removed. This can’t be undone."
-            : "Your current meals will be replaced with the sample data."
-        }
-        confirmLabel={pending === "clear" ? "Clear meals" : "Restore"}
-        onCancel={() => setPending(null)}
-        onConfirm={confirmPending}
-      />
 
       <ConfirmDialog
         visible={signOutOpen}
@@ -340,14 +290,6 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: "700",
     color: colors.inkSoft,
-  },
-  actions: {
-    gap: 12,
-  },
-  actionNote: {
-    ...type.body,
-    fontSize: 14,
-    color: colors.muted,
   },
   account: {
     gap: 10,
