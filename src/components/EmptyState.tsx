@@ -1,4 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
+import { Image } from "expo-image";
 import { StyleSheet, Text, View } from "react-native";
 
 import PrimaryButton from "@/components/PrimaryButton";
@@ -6,6 +7,7 @@ import { colors, type } from "@/config/theme";
 
 type EmptyStateProps = {
   icon?: keyof typeof Ionicons.glyphMap;
+  showBrandMark?: boolean;
   title: string;
   message: string;
   actionLabel?: string;
@@ -16,6 +18,7 @@ type EmptyStateProps = {
 /** An empty plate: concentric rings around an icon, then what to do next. */
 export default function EmptyState({
   icon = "restaurant-outline",
+  showBrandMark = false,
   title,
   message,
   actionLabel,
@@ -24,12 +27,21 @@ export default function EmptyState({
 }: EmptyStateProps) {
   return (
     <View style={styles.container}>
-      <View style={styles.outerRing}>
-        <View style={styles.innerRing}>
-          <Ionicons name={icon} size={34} color={colors.sageDark} />
+      {showBrandMark ? (
+        <Image
+          source={require("../../assets/images/logo/bitetrack-mark.svg")}
+          style={styles.brandMark}
+          contentFit="contain"
+          accessibilityLabel="BiteTrack logo"
+        />
+      ) : (
+        <View style={styles.outerRing}>
+          <View style={styles.innerRing}>
+            <Ionicons name={icon} size={34} color={colors.sageDark} />
+          </View>
+          <View style={styles.dot} />
         </View>
-        <View style={styles.dot} />
-      </View>
+      )}
 
       <Text style={styles.title}>{title}</Text>
       <Text style={styles.message}>{message}</Text>
@@ -51,6 +63,11 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingHorizontal: 32,
     paddingVertical: 40,
+  },
+  brandMark: {
+    width: 132,
+    height: 132,
+    marginBottom: 24,
   },
   outerRing: {
     width: 132,

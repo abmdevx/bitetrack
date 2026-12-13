@@ -141,6 +141,7 @@ export default function HomeScreen() {
               ) : recent.length === 0 ? (
                 <Card>
                   <EmptyState
+                    showBrandMark
                     title="Nothing on the table yet"
                     message="Log what you eat and your latest meals will show up here."
                     actionLabel="Log your first meal"

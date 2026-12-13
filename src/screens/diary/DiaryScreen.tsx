@@ -84,6 +84,7 @@ export default function DiaryScreen() {
 
     return (
       <EmptyState
+        showBrandMark
         title="Your diary is empty"
         message="Every meal you log is saved here, grouped by day."
         actionLabel="Log your first meal"
