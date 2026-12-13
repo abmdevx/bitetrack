@@ -24,9 +24,8 @@ import {
 } from "@/components";
 import { MEAL_TYPES } from "@/config/meals";
 import { colors } from "@/config/theme";
-import { useMeals } from "@/hooks/useMeals";
 import { useToast } from "@/contexts/ToastContext";
-import { useGoBack } from "@/hooks";
+import { useGoBack, useMeals } from "@/hooks";
 import { Meal, MealType } from "@/types/meal";
 import { isISODate, nowTime, todayISO } from "@/utils/date";
 
@@ -42,7 +41,7 @@ const NOTES_MAX = 200;
 export default function MealFormScreen() {
   const goBack = useGoBack();
   const params = useLocalSearchParams<{ id?: string; type?: string; date?: string }>();
-  const { getMeal, isLoading } = useMeals();
+  const { getMeal, isLoading, error, refresh } = useMeals();
 
   const existing = params.id ? getMeal(params.id) : undefined;
 
@@ -61,13 +60,24 @@ export default function MealFormScreen() {
   if (params.id && !existing) {
     return (
       <SafeAreaView style={styles.container}>
-        <EmptyState
-          icon="alert-circle-outline"
-          title="Meal not found"
-          message="This meal may have been deleted, or the app was restarted."
-          actionLabel="Back to diary"
-          onActionPress={() => goBack()}
-        />
+        {error ? (
+          <EmptyState
+            icon="cloud-offline-outline"
+            title="Couldn’t load your meals"
+            message={error}
+            actionLabel="Try again"
+            actionIcon="refresh-outline"
+            onActionPress={refresh}
+          />
+        ) : (
+          <EmptyState
+            icon="alert-circle-outline"
+            title="Meal not found"
+            message="This meal may have been deleted."
+            actionLabel="Back to diary"
+            onActionPress={() => goBack()}
+          />
+        )}
       </SafeAreaView>
     );
   }
@@ -109,6 +119,7 @@ function MealForm({ existing, presetType, presetDate }: MealFormProps) {
 
   const [errors, setErrors] = useState<{ name?: string; type?: string }>({});
   const [confirmDiscard, setConfirmDiscard] = useState(false);
+  const [saving, setSaving] = useState(false);
 
   const isDirty =
     name !== initial.name ||
@@ -119,11 +130,14 @@ function MealForm({ existing, presetType, presetDate }: MealFormProps) {
     notes !== initial.notes;
 
   const handleClose = () => {
+    if (saving) return;
     if (isDirty) setConfirmDiscard(true);
     else goBack();
   };
 
-  const handleSave = () => {
+  const handleSave = async () => {
+    if (saving) return;
+
     const trimmedName = name.trim();
     const nextErrors: { name?: string; type?: string } = {};
     if (!trimmedName) nextErrors.name = "Give your meal a name.";
@@ -141,13 +155,19 @@ function MealForm({ existing, presetType, presetDate }: MealFormProps) {
       notes: notes.trim() || undefined,
     };
 
-    if (existing) {
-      updateMeal(existing.id, input);
-      showToast("Changes saved");
-    } else {
-      addMeal(input);
-      showToast("Meal added to your diary");
+    setSaving(true);
+    const response = existing
+      ? await updateMeal(existing.id, input)
+      : await addMeal(input);
+    setSaving(false);
+
+    // On failure, stay on the form so nothing the user typed is lost.
+    if (!response.success) {
+      showToast(response.message, "info");
+      return;
     }
+
+    showToast(existing ? "Changes saved" : "Meal added to your diary");
     goBack();
   };
 
@@ -224,6 +244,7 @@ function MealForm({ existing, presetType, presetDate }: MealFormProps) {
             title={isEditing ? "Save changes" : "Add meal"}
             icon={isEditing ? "checkmark" : "add"}
             onPress={handleSave}
+            loading={saving}
           />
         </View>
       </KeyboardAvoidingView>

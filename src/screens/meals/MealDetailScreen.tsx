@@ -13,9 +13,8 @@ import {
   Skeleton,
 } from "@/components";
 import { colors, radius, shadow, type } from "@/config/theme";
-import { useMeals } from "@/hooks/useMeals";
 import { useToast } from "@/contexts/ToastContext";
-import { useGoBack } from "@/hooks";
+import { useGoBack, useMeals } from "@/hooks";
 import { formatLongDate, formatShortDate, formatTime } from "@/utils/date";
 
 const HERO_HEIGHT = 340;
@@ -25,16 +24,14 @@ export default function MealDetailScreen() {
   const goBack = useGoBack();
   const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { getMeal, deleteMeal, isLoading } = useMeals();
+  const { getMeal, deleteMeal, isLoading, error, refresh } = useMeals();
   const { showToast } = useToast();
 
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const [deleted, setDeleted] = useState(false);
+  const [leaving, setLeaving] = useState(false);
 
   const meal = getMeal(id);
 
-  // Meal data lives in memory for now, so a refresh on web clears added meals.
-  // Show a friendly state instead of a blank screen.
   if (isLoading) {
     return (
       <View style={styles.container}>
@@ -48,27 +45,46 @@ export default function MealDetailScreen() {
     );
   }
 
-  // `deleted` keeps the screen quiet while navigating away after a delete.
-  if (deleted) return <View style={styles.container} />;
-
   if (!meal) {
+    // After a successful delete the meal disappears from the list while we navigate
+    // away: stay quiet instead of flashing "not found".
+    if (leaving) return <View style={styles.container} />;
+
     return (
       <SafeAreaView style={styles.container}>
-        <EmptyState
-          icon="alert-circle-outline"
-          title="Meal not found"
-          message="This meal may have been deleted, or the app was restarted."
-          actionLabel="Back to diary"
-          onActionPress={() => goBack()}
-        />
+        {error ? (
+          <EmptyState
+            icon="cloud-offline-outline"
+            title="Couldn’t load your meals"
+            message={error}
+            actionLabel="Try again"
+            actionIcon="refresh-outline"
+            onActionPress={refresh}
+          />
+        ) : (
+          <EmptyState
+            icon="alert-circle-outline"
+            title="Meal not found"
+            message="This meal may have been deleted."
+            actionLabel="Back to diary"
+            onActionPress={() => goBack()}
+          />
+        )}
       </SafeAreaView>
     );
   }
 
-  const handleDelete = () => {
+  const handleDelete = async () => {
     setConfirmDelete(false);
-    setDeleted(true);
-    deleteMeal(meal.id);
+    setLeaving(true);
+
+    const response = await deleteMeal(meal.id);
+    if (!response.success) {
+      setLeaving(false);
+      showToast(response.message, "info");
+      return;
+    }
+
     showToast("Meal deleted");
     goBack();
   };
