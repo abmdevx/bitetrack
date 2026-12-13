@@ -1,5 +1,5 @@
  <p align="center">
-  <img src="assets/images/logo/bitetrack-icon.svg" alt="BiteTrack logo" width="120" />
+  <img src="assets/images/logo/bitetrack-mark.svg" alt="BiteTrack logo" width="150" />
 </p>
 
 <h1 align="center">BiteTrack</h1>
