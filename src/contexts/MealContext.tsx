@@ -31,41 +31,48 @@ export interface MealContextType {
 
 export const MealContext = createContext<MealContextType | undefined>(undefined);
 
+/** The outcome of one load request. `key` says which request it belongs to. */
+type LoadResult = { key: string; meals: Meal[]; error: string | null };
+
+const NO_MEALS: Meal[] = [];
+
 export const MealProvider = ({ children }: { children: ReactNode }) => {
   const { user } = useAuth();
   const userId = user?.id ?? null;
 
-  const [meals, setMeals] = useState<Meal[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
+  const [result, setResult] = useState<LoadResult | null>(null);
 
-  // Load the meals whenever a user signs in (or "refresh" is called).
-  // On sign out the list is cleared, so the next account never sees old data.
+  // Identifies "this user, this load". It changes on sign-in, sign-out and refresh.
+  const requestKey = userId ? `${userId}:${reloadKey}` : null;
+
+  // Only a result that belongs to the current request counts. Anything else is
+  // stale (another user's meals, or from before a refresh) and is ignored, so the
+  // next account never sees old data and no state needs resetting by hand.
+  const current = result && result.key === requestKey ? result : null;
+
+  const isLoading = current === null;
+  const error = current?.error ?? null;
+
   useEffect(() => {
-    if (!userId) {
-      setMeals([]);
-      setError(null);
-      setIsLoading(true);
-      return;
-    }
+    if (!requestKey) return;
 
     let active = true;
-    setIsLoading(true);
-    setError(null);
-
     mealService.listMeals().then((res) => {
       if (!active) return;
-      if (res.success) setMeals(res.data);
-      else setError(res.message);
-      setIsLoading(false);
+      setResult(
+        res.success
+          ? { key: requestKey, meals: res.data, error: null }
+          : { key: requestKey, meals: [], error: res.message },
+      );
     });
 
     return () => {
       active = false;
     };
-  }, [userId, reloadKey]);
+  }, [requestKey]);
 
+  const meals = current?.meals ?? NO_MEALS;
   const sortedMeals = useMemo(() => sortMeals(meals), [meals]);
 
   const refresh = useCallback(() => setReloadKey((key) => key + 1), []);
@@ -82,7 +89,7 @@ export const MealProvider = ({ children }: { children: ReactNode }) => {
     if (!res.success) return res;
 
     const meal = { ...res.data, imageUri: input.imageUri };
-    setMeals((prev) => [meal, ...prev]);
+    setResult((prev) => (prev ? { ...prev, meals: [meal, ...prev.meals] } : prev));
     return ok(meal);
   }, []);
 
@@ -92,7 +99,9 @@ export const MealProvider = ({ children }: { children: ReactNode }) => {
       if (!res.success) return res;
 
       const meal = { ...res.data, imageUri: input.imageUri };
-      setMeals((prev) => prev.map((m) => (m.id === id ? meal : m)));
+      setResult((prev) =>
+        prev ? { ...prev, meals: prev.meals.map((m) => (m.id === id ? meal : m)) } : prev,
+      );
       return ok(meal);
     },
     [],
@@ -100,7 +109,11 @@ export const MealProvider = ({ children }: { children: ReactNode }) => {
 
   const deleteMeal = useCallback(async (id: string): Promise<ApiResponse<void>> => {
     const res = await mealService.deleteMeal(id);
-    if (res.success) setMeals((prev) => prev.filter((m) => m.id !== id));
+    if (res.success) {
+      setResult((prev) =>
+        prev ? { ...prev, meals: prev.meals.filter((m) => m.id !== id) } : prev,
+      );
+    }
     return res;
   }, []);
 

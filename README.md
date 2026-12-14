@@ -1,4 +1,4 @@
- <p align="center">
+<p align="center">
   <img src="assets/images/logo/bitetrack-mark.svg" alt="BiteTrack logo" width="150" />
 </p>
 
@@ -32,10 +32,10 @@ The app uses **Supabase for email/password authentication and meal data**. Expo 
 - **Meal details** — hero photo, full meal information, edit and delete
 - **Profile & stats** — editable display name, meals per category, days tracked and tracking streak
 - **Authentication** — sign up, email confirmation support, sign in, persisted sessions and sign out
-- **Supabase integration** — user-specific meal records, loading and error states, and live sign-in/sign-out route protection
-- **Polish** — loading skeletons, empty states, confirmation dialogs, toasts, haptics and bottom-sheet pickers
+- **Supabase integration** — user-specific meal records, loading and error states with retry, and live sign-in/sign-out route protection
+- **Polish** — loading skeletons, empty states, confirmation dialogs, toasts and bottom-sheet pickers
 
-> **Photo storage status:** meal photos can be selected and previewed locally, but the image URI is not persisted to Supabase yet.
+> **Photo storage status:** meal photos can be selected and previewed locally, but the image is not saved to Supabase yet, so it disappears when the meals are reloaded.
 
 ## 🧰 Tech Stack
 
@@ -43,12 +43,12 @@ The app uses **Supabase for email/password authentication and meal data**. Expo 
 | --- | --- |
 | Framework | React Native 0.88, React 19.3, Expo SDK 58 |
 | Language | TypeScript 6.0 |
-| Navigation | Expo Router 58 (file-based routing, bottom tabs, modal route) |
+| Navigation | Expo Router 58 (file-based routing, bottom tabs, modal route, protected routes) |
 | State | React Context API (`AuthContext`, `MealContext`, `ToastContext`) |
-| Backend | Supabase Auth and Supabase Postgres |
+| Backend | Supabase Auth, Postgres and Storage |
 | Media | `expo-image`, `expo-image-picker` |
 | UI | `@expo/vector-icons`, `react-native-reanimated`, `react-native-gesture-handler`, `react-native-safe-area-context` |
-| Storage | Expo SQLite-backed web/local storage for auth sessions |
+| Session storage | `expo-sqlite` localStorage on phones, the browser's `localStorage` on web |
 | Tooling | ESLint 9, `eslint-config-expo` 58, React Compiler and typed routes |
 
 ## 🚀 Getting Started
@@ -66,7 +66,7 @@ The app uses **Supabase for email/password authentication and meal data**. Expo 
 npm install
 
 # 2. Create a local environment file
-cp .env.example .env.local
+cp .env.example .env.local        # Windows Command Prompt: copy .env.example .env.local
 
 # 3. Start the dev server
 npx expo start
@@ -74,7 +74,9 @@ npx expo start
 
 ### Configure Supabase
 
-Copy `.env.example` to `.env.local`, then set:
+1. Create a project on [supabase.com](https://supabase.com/).
+2. Open **SQL Editor**, paste the contents of [`supabase/schema.sql`](supabase/schema.sql) and run it (see [Database setup](#-database-setup)).
+3. Copy the project URL and **publishable** key (Dashboard → **Connect**) into `.env.local`:
 
 ```env
 EXPO_PUBLIC_SUPABASE_URL=https://YOUR-PROJECT-REF.supabase.co
@@ -83,19 +85,7 @@ EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_xxxxxxxxxxxxxxxxxxxx
 
 Use the project's **publishable** key only. Never put a Supabase secret or `service_role` key in a public Expo app.
 
-The app expects a `meals` table with these columns:
-
-| Column | Type |
-| --- | --- |
-| `id` | `uuid` |
-| `user_id` | `uuid` |
-| `name` | `text` |
-| `type` | `text` |
-| `eaten_on` | `date` |
-| `eaten_at` | `time` |
-| `notes` | `text`, nullable |
-
-Enable Row Level Security and allow authenticated users to select, insert, update and delete only their own rows. The app also supports the Supabase email confirmation setting and reads the user's display name from the auth `display_name` metadata field.
+4. During development you can turn off **Authentication → Sign In / Providers → Email → Confirm email** so new accounts can sign in immediately. Turn it back on before releasing the app. The sign-up screen already handles both settings.
 
 Then choose how to open the app:
 
@@ -104,7 +94,7 @@ Then choose how to open the app:
 - 🤖 **Android emulator** — press `a`
 - 🍎 **iOS simulator** — press `i` (macOS only)
 
-If the app looks stale after changing `app.json` or any asset, restart with a cleared cache:
+If the app looks stale after changing `app.json`, an asset or `.env.local`, restart with a cleared cache:
 
 ```bash
 npx expo start -c
@@ -122,6 +112,19 @@ npx expo start -c
 
 > **Note:** the BiteTrack home-screen icon and splash screen only show up in a real build (`npx expo run:android`, `npx expo run:ios` or an EAS build). Expo Go always shows its own icon.
 
+## 🗄️ Database setup
+
+[`supabase/schema.sql`](supabase/schema.sql) creates everything the app needs in one run:
+
+| Object | Purpose |
+| --- | --- |
+| `profiles` table | One row per user with a `display_name`, created automatically by a trigger on sign-up |
+| `meals` table | `id`, `user_id` (defaults to the signed-in user), `name`, `type`, `eaten_on`, `eaten_at`, `notes`, `image_path`, `created_at`, `updated_at` |
+| Row Level Security | Each user can only read and change their own profile, meals and photos |
+| Grants | Only the `authenticated` role can use the tables. Nothing is exposed to anonymous visitors |
+| Triggers | Create a profile on sign-up, and keep `meals.updated_at` fresh |
+| `meal-images` bucket | Private storage for meal photos, with files kept in a folder named after the user's id |
+
 ## 🗂️ Project Structure
 
 Application code lives in `src/`. The `@/` import alias points to `src/`, so `@/components` means `src/components`.
@@ -130,7 +133,7 @@ Application code lives in `src/`. The `@/` import alias points to `src/`, so `@/
 BiteTrack/
 ├── src/
 │   ├── app/                    # Expo Router: routes only (thin files that re-export a screen)
-│   │   ├── _layout.tsx         #   Providers + root Stack
+│   │   ├── _layout.tsx         #   Providers, route guard and root Stack
 │   │   ├── (auth)/             #   Sign-in and sign-up routes
 │   │   ├── (tabs)/             #   Bottom tabs: _layout, index, diary, profile
 │   │   ├── meal/[id].tsx       #   Meal details route
@@ -142,17 +145,19 @@ BiteTrack/
 │   │   ├── profile/            #   ProfileScreen
 │   │   └── meals/              #   MealDetailScreen, MealFormScreen
 │   ├── components/             # Reusable UI (import everything from "@/components")
+│   │   ├── auth/               #   AuthLayout, AuthFooterLink
 │   │   ├── common/             #   BottomSheet, ConfirmDialog
 │   │   ├── home/               #   TodayTable
 │   │   ├── navigation/         #   TabBarIcon
 │   │   ├── skeletons/          #   Loading placeholders
 │   │   └── index.ts            #   Barrel file
 │   ├── contexts/               # AuthContext, MealContext, ToastContext
-│   ├── hooks/                  # Auth and meal hooks, navigation helpers
-│   ├── config/                 # Theme, meal categories, Supabase and storage setup
-│   ├── services/               # Supabase auth and meal services
+│   ├── hooks/                  # useAuth, useMeals, useGoBack
+│   ├── config/                 # Theme, meal categories, Supabase client and storage setup
+│   ├── services/               # authService, mealService, Supabase error mapping
 │   ├── types/                  # TypeScript types
-│   └── utils/                  # API responses, validation, date and meal helpers
+│   └── utils/                  # ApiError, ApiResponse, asyncHandler, validation, date, meal and user helpers
+├── supabase/schema.sql         # Database schema, security rules and storage bucket
 ├── assets/images/              # App icons, splash, favicons
 ├── assets/images/logo/         # Editable logo sources (SVG) and lockup
 ├── app.json                    # Expo configuration
@@ -186,11 +191,23 @@ The UI uses hooks instead of talking to Supabase directly:
 
 - `useAuth()` provides session, user, loading state and auth actions.
 - `useMeals()` provides meals, loading/error state, refresh and meal mutations.
-- `src/services/authService.ts` and `src/services/mealService.ts` own Supabase calls.
+- `src/services/authService.ts` and `src/services/mealService.ts` own every Supabase call.
+
+Route protection uses Expo Router's `Stack.Protected` in `src/app/_layout.tsx`: signed-out users can only reach the `(auth)` screens, and signed-in users can only reach the app. The splash screen stays visible until the saved session has been checked.
+
+### Error handling
+
+Services never throw. Every function returns an `ApiResponse`, either `{ success: true, data }` or `{ success: false, message }`, so screens can simply check `response.success` and show `response.message`.
+
+- `ApiError` carries a message that is safe to show to users.
+- `asyncHandler` wraps a service function and turns anything it throws into a failed response. Unknown errors become a generic message and are logged in development.
+- `supabaseErrors.ts` translates Supabase auth and database error codes into plain-language messages.
 
 ## 🗺️ Roadmap
 
 - Persist meal photos in Supabase Storage
+- Release checklist: turn on email confirmation and set the confirm-link redirect, then make a production build with EAS
+- Automated tests for the services and utilities
 - Calorie / nutrition tracking
 - Daily reminders for each meal
 - Weekly insights and charts

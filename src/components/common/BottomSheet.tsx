@@ -28,30 +28,34 @@ const useNativeDriver = Platform.OS !== "web";
  */
 export default function BottomSheet({ visible, onClose, title, children }: BottomSheetProps) {
   const insets = useSafeAreaInsets();
-  const [mounted, setMounted] = useState(visible);
+  // `exited` is true once the close animation has finished. Only animation callbacks
+  // change it, so no state is set synchronously inside the effect.
+  const [exited, setExited] = useState(!visible);
   const [progress] = useState(() => new Animated.Value(0));
 
   useEffect(() => {
     if (visible) {
-      setMounted(true);
       Animated.timing(progress, {
         toValue: 1,
         duration: 260,
         easing: Easing.out(Easing.cubic),
         useNativeDriver,
-      }).start();
+      }).start(({ finished }) => {
+        if (finished) setExited(false);
+      });
     } else {
       Animated.timing(progress, {
         toValue: 0,
         duration: 180,
         useNativeDriver,
       }).start(({ finished }) => {
-        if (finished) setMounted(false);
+        if (finished) setExited(true);
       });
     }
   }, [visible, progress]);
 
-  if (!mounted) return null;
+  // Stay mounted while open, and until the close animation has finished.
+  if (!visible && exited) return null;
 
   return (
     <Modal transparent visible animationType="none" onRequestClose={onClose} statusBarTranslucent>

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { ComponentRef, useEffect, useRef, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
 import BottomSheet from "@/components/common/BottomSheet";
@@ -87,7 +87,7 @@ type ColumnProps = {
 };
 
 function Column({ items, selected, onSelect, narrow }: ColumnProps) {
-  const ref = useRef<ScrollView>(null);
+  const ref = useRef<ComponentRef<typeof ScrollView>>(null);
   const scrollTo = (animated: boolean) => {
     const index = Math.max(0, items.findIndex((i) => i.value === selected));
     ref.current?.scrollTo({ y: Math.max(0, index * ITEM_HEIGHT - ITEM_HEIGHT * 2), animated });
