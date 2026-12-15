@@ -50,7 +50,9 @@ function Calendar({ value, onSelect }: { value: string; onSelect: (iso: string) 
   const [cursor, setCursor] = useState({ year: selected.getFullYear(), month: selected.getMonth() });
 
   const now = parseISODate(today);
-  const atCurrentMonth = cursor.year === now.getFullYear() && cursor.month === now.getMonth();
+  const beforeOrAtCurrentMonth =
+    cursor.year < now.getFullYear() ||
+    (cursor.year === now.getFullYear() && cursor.month <= now.getMonth());
 
   const firstWeekday = new Date(cursor.year, cursor.month, 1).getDay();
   const daysInMonth = new Date(cursor.year, cursor.month + 1, 0).getDate();
@@ -71,7 +73,8 @@ function Calendar({ value, onSelect }: { value: string; onSelect: (iso: string) 
         <Pressable
           accessibilityLabel="Previous month"
           onPress={() => shiftMonth(-1)}
-          style={styles.navButton}
+          disabled={beforeOrAtCurrentMonth}
+          style={[styles.navButton, beforeOrAtCurrentMonth && { opacity: 0.35 }]}
           hitSlop={8}
         >
           <Ionicons name="chevron-back" size={20} color={colors.sageDeep} />
@@ -84,8 +87,7 @@ function Calendar({ value, onSelect }: { value: string; onSelect: (iso: string) 
         <Pressable
           accessibilityLabel="Next month"
           onPress={() => shiftMonth(1)}
-          disabled={atCurrentMonth}
-          style={[styles.navButton, atCurrentMonth && { opacity: 0.35 }]}
+          style={styles.navButton}
           hitSlop={8}
         >
           <Ionicons name="chevron-forward" size={20} color={colors.sageDeep} />
@@ -107,15 +109,15 @@ function Calendar({ value, onSelect }: { value: string; onSelect: (iso: string) 
           const iso = toISODate(new Date(cursor.year, cursor.month, day, 12));
           const isSelected = iso === value;
           const isToday = iso === today;
-          const isFuture = iso > today;
+          const isPast = iso < today;
 
           return (
             <View key={i} style={styles.cell}>
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel={formatShortDate(iso, true)}
-                accessibilityState={{ selected: isSelected, disabled: isFuture }}
-                disabled={isFuture}
+                accessibilityState={{ selected: isSelected, disabled: isPast }}
+                disabled={isPast}
                 onPress={() => onSelect(iso)}
                 style={[
                   styles.day,
@@ -126,7 +128,7 @@ function Calendar({ value, onSelect }: { value: string; onSelect: (iso: string) 
                 <Text
                   style={[
                     styles.dayText,
-                    isFuture && { color: "#BDB8A8" },
+                    isPast && { color: "#BDB8A8" },
                     isSelected && { color: colors.cream },
                   ]}
                 >
