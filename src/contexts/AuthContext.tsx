@@ -2,6 +2,19 @@ import type { Session, User } from "@supabase/supabase-js";
 import { createContext, useEffect, useState, type ReactNode } from "react";
 
 import * as authService from "@/services/authService";
+import { cancelAllMealReminders } from "@/services/mealReminderService";
+import { ApiResponse, fail } from "@/utils/ApiResponse";
+
+async function signOut(): Promise<ApiResponse<void>> {
+  try {
+    await cancelAllMealReminders();
+  } catch (error) {
+    console.error("Could not cancel meal reminders before sign-out.", error);
+    return fail("Could not cancel pending meal reminders. Please try signing out again.");
+  }
+
+  return authService.signOut();
+}
 
 export interface AuthContextType {
   session: Session | null;
@@ -13,7 +26,7 @@ export interface AuthContextType {
 
   signIn: typeof authService.signIn;
   signUp: typeof authService.signUp;
-  signOut: typeof authService.signOut;
+  signOut: typeof signOut;
 }
 
 export const AuthContext = createContext<AuthContextType | undefined>(
@@ -56,7 +69,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         isAuthenticated: !!session,
         signIn: authService.signIn,
         signUp: authService.signUp,
-        signOut: authService.signOut,
+        signOut,
       }}
     >
       {children}

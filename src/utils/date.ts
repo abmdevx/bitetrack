@@ -21,6 +21,17 @@ export function parseISODate(iso: string): Date {
   return new Date(y, m - 1, d, 12, 0, 0);
 }
 
+export function toLocalDateTime(date: string, time: string): Date {
+  const [hours, minutes] = time.split(":").map(Number);
+  const localDate = parseISODate(date);
+  localDate.setHours(hours, minutes, 0, 0);
+  return localDate;
+}
+
+export function isFutureDateTime(date: string, time: string, now = new Date()): boolean {
+  return toLocalDateTime(date, time).getTime() > now.getTime();
+}
+
 export const isISODate = (value: string) => /^\d{4}-\d{2}-\d{2}$/.test(value);
 
 export function todayISO(): string {

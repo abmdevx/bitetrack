@@ -50,7 +50,9 @@ export default function DiaryScreen() {
     setMealToDelete(null);
 
     const response = await deleteMeal(meal.id);
-    if (response.success) showToast("Meal deleted");
+    if (response.success) {
+      showToast(response.message ?? "Meal deleted", response.message ? "info" : "success");
+    }
     else showToast(response.message, "info");
   };
 

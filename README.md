@@ -29,13 +29,14 @@ The app uses **Supabase for email/password authentication and meal data**. Expo 
 - **Home dashboard** — "Today's table" showing breakfast, lunch and dinner at a glance, quick stats, and your most recent meals
 - **Meal diary** — meals grouped by day, with search, category filter chips and delete-with-confirmation
 - **Add / edit meals** — name, category (Breakfast, Lunch, Dinner, Snack), date, time, photo (camera or library) and optional notes
+- **Meal reminders** — optional one-time local notifications for future meals, with tap-through to meal details
 - **Meal details** — hero photo, full meal information, edit and delete
 - **Profile & stats** — editable display name, meals per category, days tracked and tracking streak
 - **Authentication** — sign up, email confirmation support, sign in, persisted sessions and sign out
 - **Supabase integration** — user-specific meal records, loading and error states with retry, and live sign-in/sign-out route protection
 - **Polish** — loading skeletons, empty states, confirmation dialogs, toasts and bottom-sheet pickers
 
-> **Photo storage status:** meal photos can be selected and previewed locally, but the image is not saved to Supabase yet, so it disappears when the meals are reloaded.
+> **Meal photos:** photos are uploaded to the private Supabase `meal-images` bucket. The meal record stores only the storage path; the app generates temporary signed URLs to display images.
 
 ## 🧰 Tech Stack
 
@@ -46,7 +47,8 @@ The app uses **Supabase for email/password authentication and meal data**. Expo 
 | Navigation | Expo Router 58 (file-based routing, bottom tabs, modal route, protected routes) |
 | State | React Context API (`AuthContext`, `MealContext`, `ToastContext`) |
 | Backend | Supabase Auth, Postgres and Storage |
-| Media | `expo-image`, `expo-image-picker` |
+| Media | `expo-image`, `expo-image-picker`, `expo-file-system` |
+| Notifications | `expo-notifications` for device-local meal reminders |
 | UI | `@expo/vector-icons`, `react-native-reanimated`, `react-native-gesture-handler`, `react-native-safe-area-context` |
 | Session storage | `expo-sqlite` localStorage on phones, the browser's `localStorage` on web |
 | Tooling | ESLint 9, `eslint-config-expo` 58, React Compiler and typed routes |
@@ -112,6 +114,8 @@ npx expo start -c
 
 > **Note:** the BiteTrack home-screen icon and splash screen only show up in a real build (`npx expo run:android`, `npx expo run:ios` or an EAS build). Expo Go always shows its own icon.
 
+> **Meal reminders:** reminders are stored and scheduled on the current iOS or Android device; they are not synced between devices and are canceled when signing out. The configured BiteTrack notification logo requires a native build. Reminders are not available on web.
+
 ## 🗄️ Database setup
 
 [`supabase/schema.sql`](supabase/schema.sql) creates everything the app needs in one run:
@@ -154,7 +158,7 @@ BiteTrack/
 │   ├── contexts/               # AuthContext, MealContext, ToastContext
 │   ├── hooks/                  # useAuth, useMeals, useGoBack
 │   ├── config/                 # Theme, meal categories, Supabase client and storage setup
-│   ├── services/               # authService, mealService, Supabase error mapping
+│   ├── services/               # authService, mealService, mealReminderService and Supabase error mapping
 │   ├── types/                  # TypeScript types
 │   └── utils/                  # ApiError, ApiResponse, asyncHandler, validation, date, meal and user helpers
 ├── supabase/schema.sql         # Database schema, security rules and storage bucket
@@ -205,7 +209,6 @@ Services never throw. Every function returns an `ApiResponse`, either `{ success
 
 ## 🗺️ Roadmap
 
-- Persist meal photos in Supabase Storage
 - Release checklist: turn on email confirmation and set the confirm-link redirect, then make a production build with EAS
 - Automated tests for the services and utilities
 - Calorie / nutrition tracking

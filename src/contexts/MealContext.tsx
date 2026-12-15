@@ -9,6 +9,10 @@ import {
 
 import { useAuth } from "@/hooks/useAuth";
 import * as mealService from "@/services/mealService";
+import {
+  cancelMealReminder,
+  syncMealReminder,
+} from "@/services/mealReminderService";
 import type { Meal, MealInput } from "@/types/meal";
 import { ApiResponse, ok } from "@/utils/ApiResponse";
 import { sortMeals } from "@/utils/meals";
@@ -24,8 +28,12 @@ export interface MealContextType {
   refresh: () => void;
 
   getMeal: (id: string) => Meal | undefined;
-  addMeal: (input: MealInput) => Promise<ApiResponse<Meal>>;
-  updateMeal: (id: string, input: MealInput) => Promise<ApiResponse<Meal>>;
+  addMeal: (input: MealInput, reminderEnabled: boolean) => Promise<ApiResponse<Meal>>;
+  updateMeal: (
+    id: string,
+    input: MealInput,
+    reminderEnabled: boolean,
+  ) => Promise<ApiResponse<Meal>>;
   deleteMeal: (id: string) => Promise<ApiResponse<void>>;
 }
 
@@ -82,39 +90,70 @@ export const MealProvider = ({ children }: { children: ReactNode }) => {
     [meals],
   );
 
-  // NOTE: photos are not saved to Supabase yet (that is the next phase), so the
-  // picked image is kept in memory only. It disappears when the meals are reloaded.
-  const addMeal = useCallback(async (input: MealInput): Promise<ApiResponse<Meal>> => {
-    const res = await mealService.createMeal(input);
-    if (!res.success) return res;
+  const addMeal = useCallback(
+    async (input: MealInput, reminderEnabled: boolean): Promise<ApiResponse<Meal>> => {
+      const res = await mealService.createMeal(input);
+      if (!res.success) return res;
 
-    const meal = { ...res.data, imageUri: input.imageUri };
-    setResult((prev) => (prev ? { ...prev, meals: [meal, ...prev.meals] } : prev));
-    return ok(meal);
-  }, []);
+      const meal = res.data;
+      setResult((prev) => (prev ? { ...prev, meals: [meal, ...prev.meals] } : prev));
+
+      let message: string | undefined;
+      try {
+        await syncMealReminder(meal, reminderEnabled);
+      } catch (error) {
+        console.error("Could not sync the new meal's reminder.", error);
+        message = "Meal saved, but its reminder could not be scheduled.";
+      }
+
+      return message ? ok(meal, message) : ok(meal);
+    },
+    [],
+  );
 
   const updateMeal = useCallback(
-    async (id: string, input: MealInput): Promise<ApiResponse<Meal>> => {
+    async (
+      id: string,
+      input: MealInput,
+      reminderEnabled: boolean,
+    ): Promise<ApiResponse<Meal>> => {
       const res = await mealService.updateMeal(id, input);
       if (!res.success) return res;
 
-      const meal = { ...res.data, imageUri: input.imageUri };
+      const meal = res.data;
       setResult((prev) =>
         prev ? { ...prev, meals: prev.meals.map((m) => (m.id === id ? meal : m)) } : prev,
       );
-      return ok(meal);
+
+      let message: string | undefined;
+      try {
+        await syncMealReminder(meal, reminderEnabled);
+      } catch (error) {
+        console.error("Could not sync the updated meal's reminder.", error);
+        message = "Changes saved, but the reminder could not be updated.";
+      }
+
+      return message ? ok(meal, message) : ok(meal);
     },
     [],
   );
 
   const deleteMeal = useCallback(async (id: string): Promise<ApiResponse<void>> => {
     const res = await mealService.deleteMeal(id);
-    if (res.success) {
-      setResult((prev) =>
-        prev ? { ...prev, meals: prev.meals.filter((m) => m.id !== id) } : prev,
-      );
+    if (!res.success) return res;
+
+    let message: string | undefined;
+    try {
+      await cancelMealReminder(id);
+    } catch (error) {
+      console.error("Could not cancel the deleted meal's reminder.", error);
+      message = "Meal deleted, but its reminder could not be canceled.";
     }
-    return res;
+
+    setResult((prev) =>
+      prev ? { ...prev, meals: prev.meals.filter((m) => m.id !== id) } : prev,
+    );
+    return message ? ok(undefined, message) : res;
   }, []);
 
   return (
