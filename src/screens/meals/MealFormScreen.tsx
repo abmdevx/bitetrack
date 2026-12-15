@@ -5,6 +5,7 @@ import {
   Platform,
   ScrollView,
   StyleSheet,
+  Switch,
   Text,
   View,
 } from "react-native";
@@ -25,9 +26,9 @@ import {
 import { MEAL_TYPES } from "@/config/meals";
 import { colors } from "@/config/theme";
 import { useToast } from "@/contexts/ToastContext";
-import { useGoBack, useMeals } from "@/hooks";
+import { useGoBack, useMealReminder, useMeals } from "@/hooks";
 import { Meal, MealType } from "@/types/meal";
-import { isISODate, nowTime, todayISO } from "@/utils/date";
+import { isFutureDateTime, isISODate, nowTime, todayISO } from "@/utils/date";
 
 const NAME_MAX = 40;
 const NOTES_MAX = 200;
@@ -116,10 +117,19 @@ function MealForm({ existing, presetType, presetDate }: MealFormProps) {
   const [time, setTime] = useState(initial.time);
   const [imageUri, setImageUri] = useState<string | undefined>(initial.imageUri);
   const [notes, setNotes] = useState(initial.notes);
+  const {
+    initialReminderEnabled,
+    reminderEnabled,
+    isRequestingPermission,
+    requestPermission,
+    onReminderChange,
+  } = useMealReminder(existing?.id);
 
   const [errors, setErrors] = useState<{ name?: string; type?: string }>({});
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const [saving, setSaving] = useState(false);
+  const canScheduleReminder =
+    Platform.OS !== "web" && isFutureDateTime(date, time);
 
   const isDirty =
     name !== initial.name ||
@@ -127,7 +137,8 @@ function MealForm({ existing, presetType, presetDate }: MealFormProps) {
     date !== initial.date ||
     time !== initial.time ||
     imageUri !== initial.imageUri ||
-    notes !== initial.notes;
+    notes !== initial.notes ||
+    reminderEnabled !== initialReminderEnabled;
 
   const handleClose = () => {
     if (saving) return;
@@ -156,18 +167,42 @@ function MealForm({ existing, presetType, presetDate }: MealFormProps) {
     };
 
     setSaving(true);
+    let scheduleReminder =
+      reminderEnabled && Platform.OS !== "web" && isFutureDateTime(date, time);
+    let reminderWarning: string | undefined;
+
+    if (scheduleReminder) {
+      try {
+        scheduleReminder = await requestPermission();
+        if (!scheduleReminder) {
+          reminderWarning =
+            "Meal saved without a reminder. Allow notifications in Settings to enable one.";
+        }
+      } catch (error) {
+        console.error("Could not request meal reminder permission.", error);
+        scheduleReminder = false;
+        reminderWarning = "Meal saved, but notification permission could not be checked.";
+      }
+    }
+
     const response = existing
-      ? await updateMeal(existing.id, input)
-      : await addMeal(input);
-    setSaving(false);
+      ? await updateMeal(existing.id, input, scheduleReminder)
+      : await addMeal(input, scheduleReminder);
 
     // On failure, stay on the form so nothing the user typed is lost.
     if (!response.success) {
+      setSaving(false);
       showToast(response.message, "info");
       return;
     }
 
-    showToast(existing ? "Changes saved" : "Meal added to your diary");
+    setSaving(false);
+    showToast(
+      response.message ??
+        reminderWarning ??
+        (existing ? "Changes saved" : "Meal added to your diary"),
+      response.message || reminderWarning ? "info" : "success",
+    );
     goBack();
   };
 
@@ -227,6 +262,25 @@ function MealForm({ existing, presetType, presetDate }: MealFormProps) {
             <DateField value={date} onChange={setDate} />
             <TimeField value={time} onChange={setTime} />
           </View>
+
+          {canScheduleReminder && (
+            <View style={styles.reminderRow}>
+              <View style={styles.reminderCopy}>
+                <Text style={styles.label}>Remind me</Text>
+                <Text style={styles.reminderHint}>
+                  Get a notification at this meal&apos;s date and time.
+                </Text>
+              </View>
+              <Switch
+                accessibilityLabel="Remind me about this meal"
+                value={reminderEnabled}
+                onValueChange={onReminderChange}
+                disabled={saving || isRequestingPermission}
+                trackColor={{ false: colors.line, true: colors.sage }}
+                thumbColor={reminderEnabled ? colors.sageDark : colors.cream}
+              />
+            </View>
+          )}
 
           <InputField
             label="Notes (optional)"
@@ -307,6 +361,28 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: "row",
     gap: 12,
+  },
+  reminderRow: {
+    minHeight: 64,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 16,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: colors.line,
+    backgroundColor: colors.surface,
+  },
+  reminderCopy: {
+    flex: 1,
+    gap: 4,
+  },
+  reminderHint: {
+    fontSize: 13,
+    lineHeight: 18,
+    color: colors.muted,
   },
   error: {
     fontSize: 13,

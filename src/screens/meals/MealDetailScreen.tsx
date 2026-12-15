@@ -85,7 +85,7 @@ export default function MealDetailScreen() {
       return;
     }
 
-    showToast("Meal deleted");
+    showToast(response.message ?? "Meal deleted", response.message ? "info" : "success");
     goBack();
   };
 
