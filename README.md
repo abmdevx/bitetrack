@@ -13,6 +13,7 @@
   <img alt="React Native 0.88" src="https://img.shields.io/badge/React%20Native-0.88-61DAFB?logo=react&logoColor=black" />
   <img alt="TypeScript 6.0" src="https://img.shields.io/badge/TypeScript-6.0-3178C6?logo=typescript&logoColor=white" />
   <img alt="Expo Router 58" src="https://img.shields.io/badge/Expo%20Router-58-4D6A52" />
+  <img alt="Supabase" src="https://img.shields.io/badge/Supabase-Backend%20%26%20Database-3FCF8E?logo=supabase&logoColor=white" />
   <img alt="Status" src="https://img.shields.io/badge/status-in%20development-E48A4B" />
 </p>
 
