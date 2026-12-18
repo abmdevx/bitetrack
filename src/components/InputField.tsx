@@ -107,9 +107,9 @@ export default function InputField({
           textContentType={textContentType}
           returnKeyType={returnKeyType}
           onSubmitEditing={onSubmitEditing}
-          onFocus={(event) => {
+          onFocus={() => {
             setFocused(true);
-            onAuthInputFocus?.(event.nativeEvent.target);
+            onAuthInputFocus?.();
           }}
           onBlur={() => setFocused(false)}
           style={[styles.input, multiline && styles.inputMultiline]}

@@ -21,9 +21,9 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import BrandMark from "@/components/BrandMark";
 import { colors, type } from "@/config/theme";
 
-export const AuthInputFocusContext = createContext<((target: number) => void) | null>(
-  null,
-);
+export const AuthInputFocusContext = createContext<(() => void) | null>(null);
+
+const INPUT_FOCUS_SCROLL_STEP = 112;
 
 type AuthLayoutProps = {
   title: string;
@@ -35,20 +35,21 @@ type AuthLayoutProps = {
 /** Shared page structure for the sign-in and sign-up screens. */
 export default function AuthLayout({ title, subtitle, children }: AuthLayoutProps) {
   const scrollViewRef = useRef<ComponentRef<typeof ScrollView>>(null);
-  const focusedInputTarget = useRef<number | null>(null);
+  const scrollOffset = useRef(0);
   const keyboardVisibleRef = useRef(false);
   const [keyboardVisible, setKeyboardVisible] = useState(false);
 
-  const handleInputFocus = useCallback((target: number) => {
-    focusedInputTarget.current = target;
-    if (keyboardVisibleRef.current) {
-      scrollViewRef.current?.scrollResponderScrollNativeHandleToKeyboard(
-        target,
-        16,
-        true,
-      );
-    }
+  const scrollToNextField = useCallback(() => {
+    const nextOffset = scrollOffset.current + INPUT_FOCUS_SCROLL_STEP;
+    scrollOffset.current = nextOffset;
+    scrollViewRef.current?.scrollTo({ y: nextOffset, animated: true });
   }, []);
+
+  const handleInputFocus = useCallback(() => {
+    if (keyboardVisibleRef.current) {
+      scrollToNextField();
+    }
+  }, [scrollToNextField]);
 
   useEffect(() => {
     const showEvent = Platform.OS === "ios" ? "keyboardWillShow" : "keyboardDidShow";
@@ -57,28 +58,20 @@ export default function AuthLayout({ title, subtitle, children }: AuthLayoutProp
     const showSubscription = Keyboard.addListener(showEvent, () => {
       keyboardVisibleRef.current = true;
       setKeyboardVisible(true);
-
-      const target = focusedInputTarget.current;
-      if (target !== null) {
-        requestAnimationFrame(() => {
-          scrollViewRef.current?.scrollResponderScrollNativeHandleToKeyboard(
-            target,
-            16,
-            true,
-          );
-        });
-      }
+      requestAnimationFrame(scrollToNextField);
     });
     const hideSubscription = Keyboard.addListener(hideEvent, () => {
       keyboardVisibleRef.current = false;
       setKeyboardVisible(false);
+      scrollOffset.current = 0;
+      scrollViewRef.current?.scrollTo({ y: 0, animated: true });
     });
 
     return () => {
       showSubscription.remove();
       hideSubscription.remove();
     };
-  }, []);
+  }, [scrollToNextField]);
 
   return (
     <SafeAreaView style={styles.container}>
@@ -93,6 +86,10 @@ export default function AuthLayout({ title, subtitle, children }: AuthLayoutProp
             keyboardVisible && styles.contentKeyboard,
           ]}
           keyboardShouldPersistTaps="handled"
+          onScroll={(event) => {
+            scrollOffset.current = event.nativeEvent.contentOffset.y;
+          }}
+          scrollEventThrottle={16}
           showsVerticalScrollIndicator={false}
         >
           <AuthInputFocusContext.Provider value={handleInputFocus}>
