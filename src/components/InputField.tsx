@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import { Ref, useState, ComponentRef } from "react";
+import { useContext, useState, type ComponentRef, type Ref } from "react";
 import {
   KeyboardTypeOptions,
   Pressable,
@@ -10,6 +10,7 @@ import {
   View,
 } from "react-native";
 
+import { AuthInputFocusContext } from "@/components/auth/AuthLayout";
 import { colors, radius } from "@/config/theme";
 
 type InputFieldProps = Pick<
@@ -64,6 +65,7 @@ export default function InputField({
 }: InputFieldProps) {
   const [focused, setFocused] = useState(false);
   const [passwordHidden, setPasswordHidden] = useState(true);
+  const onAuthInputFocus = useContext(AuthInputFocusContext);
 
   return (
     <View style={styles.wrapper}>
@@ -105,7 +107,10 @@ export default function InputField({
           textContentType={textContentType}
           returnKeyType={returnKeyType}
           onSubmitEditing={onSubmitEditing}
-          onFocus={() => setFocused(true)}
+          onFocus={(event) => {
+            setFocused(true);
+            onAuthInputFocus?.(event.nativeEvent.target);
+          }}
           onBlur={() => setFocused(false)}
           style={[styles.input, multiline && styles.inputMultiline]}
           textAlignVertical={multiline ? "top" : "center"}
