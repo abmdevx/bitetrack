@@ -37,8 +37,7 @@ import { isFutureDateTime, isISODate, nowTime, todayISO } from "@/utils/date";
 
 const NAME_MAX = 40;
 const NOTES_MAX = 200;
-const KEYBOARD_INPUT_CLEARANCE = 200;
-const KEYBOARD_FOOTER_SPACE = 80;
+const KEYBOARD_INPUT_CLEARANCE = 150;
 
 /**
  * Add / Edit meal (presented as a modal).
@@ -228,7 +227,6 @@ function MealForm({ existing, presetType, presetDate }: MealFormProps) {
       <KeyboardAwareScrollView
         style={styles.flex}
         bottomOffset={KEYBOARD_INPUT_CLEARANCE}
-        extraKeyboardSpace={KEYBOARD_FOOTER_SPACE}
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
