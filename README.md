@@ -35,9 +35,12 @@ The app uses **Supabase for email/password authentication and meal data**. Expo 
 - **Profile & stats** — editable display name, meals per category, days tracked and tracking streak
 - **Authentication** — sign up, email confirmation support, sign in, persisted sessions and sign out
 - **Supabase integration** — user-specific meal records, loading and error states with retry, and live sign-in/sign-out route protection
+- **Connectivity feedback** — an app-wide offline banner, plus a clear message when signing in without internet
 - **Polish** — loading skeletons, empty states, confirmation dialogs, toasts and bottom-sheet pickers
 
 > **Meal photos:** photos are uploaded to the private Supabase `meal-images` bucket. The meal record stores only the storage path; the app generates temporary signed URLs to display images.
+>
+> **Offline behavior:** BiteTrack does not currently cache meals locally or queue meal changes for later sync. Loading, adding, editing and deleting meals require an internet connection.
 
 ## 🧰 Tech Stack
 
@@ -46,11 +49,12 @@ The app uses **Supabase for email/password authentication and meal data**. Expo 
 | Framework | React Native 0.88, React 19.3, Expo SDK 58 |
 | Language | TypeScript 6.0 |
 | Navigation | Expo Router 58 (file-based routing, bottom tabs, modal route, protected routes) |
-| State | React Context API (`AuthContext`, `MealContext`, `ToastContext`) |
+| State | React Context API (`AuthContext`, `MealContext`, `NetworkStatusContext`, `ToastContext`) |
 | Backend | Supabase Auth, Postgres and Storage |
 | Media | `expo-image`, `expo-image-picker`, `expo-file-system` |
 | Notifications | `expo-notifications` for device-local meal reminders |
-| UI | `@expo/vector-icons`, `react-native-reanimated`, `react-native-gesture-handler`, `react-native-safe-area-context` |
+| Connectivity | `expo-network` for internet reachability status |
+| UI | `@expo/vector-icons`, `react-native-keyboard-controller`, `react-native-reanimated`, `react-native-gesture-handler`, `react-native-safe-area-context` |
 | Session storage | `expo-sqlite` localStorage on phones, the browser's `localStorage` on web |
 | Tooling | ESLint 9, `eslint-config-expo` 58, React Compiler and typed routes |
 
@@ -156,8 +160,8 @@ BiteTrack/
 │   │   ├── navigation/         #   TabBarIcon
 │   │   ├── skeletons/          #   Loading placeholders
 │   │   └── index.ts            #   Barrel file
-│   ├── contexts/               # AuthContext, MealContext, ToastContext
-│   ├── hooks/                  # useAuth, useMeals, useGoBack
+│   ├── contexts/               # AuthContext, MealContext, NetworkStatusContext, ToastContext
+│   ├── hooks/                  # useAuth, useMeals, useNetworkStatus, useGoBack
 │   ├── config/                 # Theme, meal categories, Supabase client and storage setup
 │   ├── services/               # authService, mealService, mealReminderService and Supabase error mapping
 │   ├── types/                  # TypeScript types
@@ -196,9 +200,16 @@ The UI uses hooks instead of talking to Supabase directly:
 
 - `useAuth()` provides session, user, loading state and auth actions.
 - `useMeals()` provides meals, loading/error state, refresh and meal mutations.
+- `useNetworkStatus()` exposes the shared internet reachability state used by the app-wide offline banner and sign-in feedback.
 - `src/services/authService.ts` and `src/services/mealService.ts` own every Supabase call.
 
 Route protection uses Expo Router's `Stack.Protected` in `src/app/_layout.tsx`: signed-out users can only reach the `(auth)` screens, and signed-in users can only reach the app. The splash screen stays visible until the saved session has been checked.
+
+### Offline behavior
+
+`NetworkStatusProvider` uses `expo-network` to monitor internet reachability. When the device is offline, the root layout shows a banner on every screen. Sign-in also checks connectivity before submitting credentials; other requests show their normal network error if they cannot reach Supabase.
+
+Meal records are fetched from Supabase into app memory and are not persisted locally. If connectivity is lost, already loaded meals may remain visible during the current app session, but they are not available after restarting offline. Meal changes are not queued for later synchronization.
 
 ### Error handling
 
