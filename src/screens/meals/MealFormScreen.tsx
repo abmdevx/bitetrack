@@ -1,9 +1,7 @@
 import { useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import {
-  KeyboardAvoidingView,
   Platform,
-  ScrollView,
   StyleSheet,
   Switch,
   Text,
@@ -11,6 +9,10 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import {
+  KeyboardAwareScrollView,
+  KeyboardStickyView,
+} from "@/components/common/KeyboardSupport";
 import {
   ConfirmDialog,
   DateField,
@@ -32,6 +34,8 @@ import { isFutureDateTime, isISODate, nowTime, todayISO } from "@/utils/date";
 
 const NAME_MAX = 40;
 const NOTES_MAX = 200;
+const KEYBOARD_INPUT_CLEARANCE = 200;
+const KEYBOARD_FOOTER_SPACE = 80;
 
 /**
  * Add / Edit meal (presented as a modal).
@@ -208,91 +212,91 @@ function MealForm({ existing, presetType, presetDate }: MealFormProps) {
 
   return (
     <SafeAreaView style={styles.container} edges={["top", "bottom"]}>
-      <KeyboardAvoidingView
+      <View style={styles.headerWrap}>
+        <Header
+          title={isEditing ? "Edit meal" : "Add meal"}
+          showBackButton
+          closeIcon
+          onBackPress={handleClose}
+        />
+      </View>
+
+      <KeyboardAwareScrollView
         style={styles.flex}
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
+        bottomOffset={KEYBOARD_INPUT_CLEARANCE}
+        extraKeyboardSpace={KEYBOARD_FOOTER_SPACE}
+        contentContainerStyle={styles.content}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
       >
-        <View style={styles.headerWrap}>
-          <Header
-            title={isEditing ? "Edit meal" : "Add meal"}
-            showBackButton
-            closeIcon
-            onBackPress={handleClose}
-          />
+        <ImagePickerField value={imageUri} onChange={setImageUri} />
+
+        <InputField
+          label="Meal name"
+          placeholder="e.g. Avocado toast"
+          value={name}
+          onChangeText={(text) => {
+            setName(text);
+            if (errors.name) setErrors((e) => ({ ...e, name: undefined }));
+          }}
+          maxLength={NAME_MAX}
+          error={errors.name}
+        />
+
+        <View style={styles.group}>
+          <Text style={styles.label}>Category</Text>
+          <View style={styles.types} accessibilityRole="radiogroup">
+            {MEAL_TYPES.map((option) => (
+              <MealTypeOption
+                key={option}
+                label={option}
+                selected={type === option}
+                onPress={() => {
+                  setType(option);
+                  if (errors.type) setErrors((e) => ({ ...e, type: undefined }));
+                }}
+              />
+            ))}
+          </View>
+          {!!errors.type && <Text style={styles.error}>{errors.type}</Text>}
         </View>
 
-        <ScrollView
-          contentContainerStyle={styles.content}
-          keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={false}
-        >
-          <ImagePickerField value={imageUri} onChange={setImageUri} />
+        <View style={styles.row}>
+          <DateField value={date} onChange={setDate} />
+          <TimeField value={time} onChange={setTime} />
+        </View>
 
-          <InputField
-            label="Meal name"
-            placeholder="e.g. Avocado toast"
-            value={name}
-            onChangeText={(text) => {
-              setName(text);
-              if (errors.name) setErrors((e) => ({ ...e, name: undefined }));
-            }}
-            maxLength={NAME_MAX}
-            error={errors.name}
-          />
-
-          <View style={styles.group}>
-            <Text style={styles.label}>Category</Text>
-            <View style={styles.types} accessibilityRole="radiogroup">
-              {MEAL_TYPES.map((option) => (
-                <MealTypeOption
-                  key={option}
-                  label={option}
-                  selected={type === option}
-                  onPress={() => {
-                    setType(option);
-                    if (errors.type) setErrors((e) => ({ ...e, type: undefined }));
-                  }}
-                />
-              ))}
+        {canScheduleReminder && (
+          <View style={styles.reminderRow}>
+            <View style={styles.reminderCopy}>
+              <Text style={styles.label}>Remind me</Text>
+              <Text style={styles.reminderHint}>
+                Get a notification at this meal&apos;s date and time.
+              </Text>
             </View>
-            {!!errors.type && <Text style={styles.error}>{errors.type}</Text>}
+            <Switch
+              accessibilityLabel="Remind me about this meal"
+              value={reminderEnabled}
+              onValueChange={onReminderChange}
+              disabled={saving || isRequestingPermission}
+              trackColor={{ false: colors.line, true: colors.sage }}
+              thumbColor={reminderEnabled ? colors.sageDark : colors.cream}
+            />
           </View>
+        )}
 
-          <View style={styles.row}>
-            <DateField value={date} onChange={setDate} />
-            <TimeField value={time} onChange={setTime} />
-          </View>
+        <InputField
+          label="Notes (optional)"
+          placeholder="Ingredients, portion, how it tasted…"
+          value={notes}
+          onChangeText={setNotes}
+          maxLength={NOTES_MAX}
+          multiline
+          showCounter
+        />
+      </KeyboardAwareScrollView>
 
-          {canScheduleReminder && (
-            <View style={styles.reminderRow}>
-              <View style={styles.reminderCopy}>
-                <Text style={styles.label}>Remind me</Text>
-                <Text style={styles.reminderHint}>
-                  Get a notification at this meal&apos;s date and time.
-                </Text>
-              </View>
-              <Switch
-                accessibilityLabel="Remind me about this meal"
-                value={reminderEnabled}
-                onValueChange={onReminderChange}
-                disabled={saving || isRequestingPermission}
-                trackColor={{ false: colors.line, true: colors.sage }}
-                thumbColor={reminderEnabled ? colors.sageDark : colors.cream}
-              />
-            </View>
-          )}
-
-          <InputField
-            label="Notes (optional)"
-            placeholder="Ingredients, portion, how it tasted…"
-            value={notes}
-            onChangeText={setNotes}
-            maxLength={NOTES_MAX}
-            multiline
-            showCounter
-          />
-        </ScrollView>
-
+      <KeyboardStickyView style={styles.footerSticky}>
         <View style={styles.footer}>
           <PrimaryButton
             title={isEditing ? "Save changes" : "Add meal"}
@@ -301,7 +305,7 @@ function MealForm({ existing, presetType, presetDate }: MealFormProps) {
             loading={saving}
           />
         </View>
-      </KeyboardAvoidingView>
+      </KeyboardStickyView>
 
       <ConfirmDialog
         visible={confirmDiscard}
@@ -344,6 +348,9 @@ const styles = StyleSheet.create({
     width: "100%",
     maxWidth: 640,
     alignSelf: "center",
+  },
+  footerSticky: {
+    width: "100%",
   },
   group: {
     gap: 8,

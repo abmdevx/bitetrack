@@ -3,6 +3,7 @@ import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useRef, useState } from "react";
 
+import { KeyboardProvider } from "@/components/common/KeyboardSupport";
 import { colors } from "@/config/theme";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { MealProvider } from "@/contexts/MealContext";
@@ -85,13 +86,15 @@ function RootNavigator() {
 
 export default function RootLayout() {
   return (
-    <AuthProvider>
-      <MealProvider>
-        <ToastProvider>
-          <StatusBar style="dark" />
-          <RootNavigator />
-        </ToastProvider>
-      </MealProvider>
-    </AuthProvider>
+    <KeyboardProvider>
+      <AuthProvider>
+        <MealProvider>
+          <ToastProvider>
+            <StatusBar style="dark" />
+            <RootNavigator />
+          </ToastProvider>
+        </MealProvider>
+      </AuthProvider>
+    </KeyboardProvider>
   );
 }
