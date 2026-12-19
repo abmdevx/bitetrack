@@ -2,13 +2,18 @@ import { Stack, useRouter } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useRef, useState } from "react";
+import { StyleSheet, View } from "react-native";
 
 import { KeyboardProvider } from "@/components/common/KeyboardSupport";
+import OfflineBanner, {
+  OFFLINE_BANNER_HEIGHT,
+} from "@/components/OfflineBanner";
 import { colors } from "@/config/theme";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { MealProvider } from "@/contexts/MealContext";
+import { NetworkStatusProvider } from "@/contexts/NetworkStatusContext";
 import { ToastProvider } from "@/contexts/ToastContext";
-import { useAuth } from "@/hooks";
+import { useAuth, useNetworkStatus } from "@/hooks";
 import {
   addMealReminderResponseListener,
   clearLastMealReminderResponse,
@@ -21,6 +26,7 @@ SplashScreen.preventAutoHideAsync();
 function RootNavigator() {
   const router = useRouter();
   const { isAuthenticated, isLoading } = useAuth();
+  const { isOffline } = useNetworkStatus();
   const [pendingReminder, setPendingReminder] = useState(() => {
     const mealId = getLastMealReminderMealId();
     return mealId ? { mealId, sequence: 0 } : null;
@@ -60,41 +66,63 @@ function RootNavigator() {
   if (isLoading) return null;
 
   return (
-    <Stack
-      screenOptions={{
-        headerShown: false,
-        contentStyle: { backgroundColor: colors.cream },
-      }}
-    >
-      {/* Only reachable when signed in */}
-      <Stack.Protected guard={isAuthenticated}>
-        <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="meal/[id]" />
-        <Stack.Screen
-          name="meal-form"
-          options={{ presentation: "modal", gestureEnabled: false }}
-        />
-      </Stack.Protected>
+    <View style={styles.root}>
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          contentStyle: {
+            backgroundColor: colors.cream,
+            paddingTop: isOffline ? OFFLINE_BANNER_HEIGHT : 0,
+          },
+        }}
+      >
+        {/* Only reachable when signed in */}
+        <Stack.Protected guard={isAuthenticated}>
+          <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="meal/[id]" />
+          <Stack.Screen
+            name="meal-form"
+            options={{ presentation: "modal", gestureEnabled: false }}
+          />
+        </Stack.Protected>
 
-      {/* Only reachable when signed out */}
-      <Stack.Protected guard={!isAuthenticated}>
-        <Stack.Screen name="(auth)" />
-      </Stack.Protected>
-    </Stack>
+        {/* Only reachable when signed out */}
+        <Stack.Protected guard={!isAuthenticated}>
+          <Stack.Screen name="(auth)" />
+        </Stack.Protected>
+      </Stack>
+      {isOffline && (
+        <OfflineBanner
+          message={
+            isAuthenticated
+              ? "You're offline. Reconnect to load or save meals."
+              : "You're offline. Connect to sign in or create an account."
+          }
+        />
+      )}
+    </View>
   );
 }
 
 export default function RootLayout() {
   return (
     <KeyboardProvider>
-      <AuthProvider>
-        <MealProvider>
-          <ToastProvider>
-            <StatusBar style="dark" />
-            <RootNavigator />
-          </ToastProvider>
-        </MealProvider>
-      </AuthProvider>
+      <NetworkStatusProvider>
+        <AuthProvider>
+          <MealProvider>
+            <ToastProvider>
+              <StatusBar style="dark" />
+              <RootNavigator />
+            </ToastProvider>
+          </MealProvider>
+        </AuthProvider>
+      </NetworkStatusProvider>
     </KeyboardProvider>
   );
 }
+
+const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+  },
+});

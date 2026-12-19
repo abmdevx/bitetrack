@@ -10,11 +10,12 @@ import {
   InputField,
   PrimaryButton,
 } from "@/components";
-import { useAuth } from "@/hooks";
+import { useAuth, useNetworkStatus } from "@/hooks";
 import { validateEmail, validateSignInPassword } from "@/utils/validation";
 
 export default function SignInScreen() {
   const { signIn } = useAuth();
+  const { isOffline } = useNetworkStatus();
   const router = useRouter();
   const passwordRef = useRef<ComponentRef<typeof TextInput>>(null);
 
@@ -34,6 +35,11 @@ export default function SignInScreen() {
     setErrors(nextErrors);
     setFormError(null);
     if (nextErrors.email || nextErrors.password) return;
+
+    if (isOffline) {
+      setFormError("No internet connection. Connect to the internet and try again.");
+      return;
+    }
 
     setLoading(true);
 

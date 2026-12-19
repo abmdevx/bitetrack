@@ -10,7 +10,9 @@ import {
 import { Animated, Platform, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { OFFLINE_BANNER_HEIGHT } from "@/components/OfflineBanner";
 import { colors, radius, shadow } from "@/config/theme";
+import { useNetworkStatus } from "@/hooks/useNetworkStatus";
 
 type ToastTone = "success" | "info";
 
@@ -24,6 +26,7 @@ const useNative = Platform.OS !== "web";
 
 export const ToastProvider = ({ children }: { children: ReactNode }) => {
   const insets = useSafeAreaInsets();
+  const { isOffline } = useNetworkStatus();
   const [toast, setToast] = useState<{ message: string; tone: ToastTone } | null>(null);
   const [progress] = useState(() => new Animated.Value(0));
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -63,7 +66,7 @@ export const ToastProvider = ({ children }: { children: ReactNode }) => {
             style={[
               styles.wrap,
               {
-                top: insets.top + 8,
+                top: insets.top + 8 + (isOffline ? OFFLINE_BANNER_HEIGHT : 0),
                 opacity: progress,
                 transform: [
                   {
