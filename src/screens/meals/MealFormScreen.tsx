@@ -7,7 +7,10 @@ import {
   Text,
   View,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import {
+  SafeAreaView,
+  useSafeAreaInsets,
+} from "react-native-safe-area-context";
 
 import {
   KeyboardAwareScrollView,
@@ -101,6 +104,7 @@ type MealFormProps = {
 
 function MealForm({ existing, presetType, presetDate }: MealFormProps) {
   const goBack = useGoBack();
+  const insets = useSafeAreaInsets();
   const { addMeal, updateMeal } = useMeals();
   const { showToast } = useToast();
   const isEditing = !!existing;
@@ -296,7 +300,10 @@ function MealForm({ existing, presetType, presetDate }: MealFormProps) {
         />
       </KeyboardAwareScrollView>
 
-      <KeyboardStickyView style={styles.footerSticky}>
+      <KeyboardStickyView
+        style={styles.footerSticky}
+        offset={{ opened: insets.bottom }}
+      >
         <View style={styles.footer}>
           <PrimaryButton
             title={isEditing ? "Save changes" : "Add meal"}
