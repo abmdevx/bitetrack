@@ -3,7 +3,6 @@ import {
   createContext,
   ReactNode,
   useCallback,
-  useContext,
   useRef,
   useState,
 } from "react";
@@ -15,13 +14,13 @@ import { radius, type ThemeTokens } from "@/config/theme";
 import { useTheme } from "@/hooks/useTheme";
 import { useNetworkStatus } from "@/hooks/useNetworkStatus";
 
-type ToastTone = "success" | "info";
+export type ToastTone = "success" | "info";
 
-interface ToastContextType {
+export interface ToastContextType {
   showToast: (message: string, tone?: ToastTone) => void;
 }
 
-const ToastContext = createContext<ToastContextType | undefined>(undefined);
+export const ToastContext = createContext<ToastContextType | undefined>(undefined);
 
 const useNative = Platform.OS !== "web";
 
@@ -103,14 +102,6 @@ export const ToastProvider = ({ children }: { children: ReactNode }) => {
       </View>
     </ToastContext.Provider>
   );
-};
-
-export const useToast = () => {
-  const context = useContext(ToastContext);
-  if (!context) {
-    throw new Error("useToast must be used inside ToastProvider");
-  }
-  return context;
 };
 
 const createStyles = (theme: ThemeTokens) => StyleSheet.create({

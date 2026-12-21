@@ -1,11 +1,12 @@
 import { useCallback, useState } from "react";
 import { Platform } from "react-native";
 
-import { useToast } from "@/contexts/ToastContext";
 import {
   hasMealReminder,
   requestMealReminderPermission,
 } from "@/services/mealReminderService";
+
+import { useToast } from "./useToast";
 
 export function useMealReminder(mealId?: string) {
   const { showToast } = useToast();

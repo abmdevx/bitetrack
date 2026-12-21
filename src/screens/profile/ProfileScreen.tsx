@@ -16,8 +16,7 @@ import {
 } from "@/components";
 import { getMealTypeMeta, MEAL_TYPES } from "@/config/meals";
 import { displayFont, radius, type ThemeTokens } from "@/config/theme";
-import { useToast } from "@/contexts/ToastContext";
-import { useAuth, useMeals, useTheme } from "@/hooks";
+import { useAuth, useMeals, useTheme, useToast } from "@/hooks";
 import { updateDisplayName } from "@/services/authService";
 import { countByType, getStreak } from "@/utils/meals";
 import { getDisplayName } from "@/utils/user";

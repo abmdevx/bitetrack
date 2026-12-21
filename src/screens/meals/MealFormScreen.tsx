@@ -30,8 +30,7 @@ import {
 } from "@/components";
 import { MEAL_TYPES } from "@/config/meals";
 import type { ThemeTokens } from "@/config/theme";
-import { useToast } from "@/contexts/ToastContext";
-import { useGoBack, useMealReminder, useMeals, useTheme } from "@/hooks";
+import { useGoBack, useMealReminder, useMeals, useTheme, useToast } from "@/hooks";
 import { Meal, MealType } from "@/types/meal";
 import { isFutureDateTime, isISODate, nowTime, todayISO } from "@/utils/date";
 

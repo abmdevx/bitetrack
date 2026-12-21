@@ -13,8 +13,7 @@ import {
   Skeleton,
 } from "@/components";
 import { radius, type ThemeTokens } from "@/config/theme";
-import { useToast } from "@/contexts/ToastContext";
-import { useGoBack, useMeals, useTheme } from "@/hooks";
+import { useGoBack, useMeals, useTheme, useToast } from "@/hooks";
 import { formatLongDate, formatShortDate, formatTime } from "@/utils/date";
 
 const HERO_HEIGHT = 340;
