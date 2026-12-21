@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Animated, Platform, StyleProp, ViewStyle } from "react-native";
 
-import { colors } from "@/config/theme";
+import { useTheme } from "@/hooks";
 
 type SkeletonProps = {
   width?: number | `${number}%`;
@@ -13,6 +13,7 @@ type SkeletonProps = {
 /** Pulsing placeholder block shown while content loads. */
 export function Skeleton({ width = "100%", height = 16, borderRadius = 8, style }: SkeletonProps) {
   const [pulse] = useState(() => new Animated.Value(0.45));
+  const { colors } = useTheme();
 
   useEffect(() => {
     const loop = Animated.loop(

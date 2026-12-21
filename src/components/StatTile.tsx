@@ -1,7 +1,8 @@
 import { Ionicons } from "@expo/vector-icons";
 import { StyleSheet, Text, View } from "react-native";
 
-import { colors, displayFont, radius } from "@/config/theme";
+import { displayFont, radius } from "@/config/theme";
+import { useTheme } from "@/hooks";
 
 type StatTileProps = {
   icon: keyof typeof Ionicons.glyphMap;
@@ -12,15 +13,30 @@ type StatTileProps = {
 };
 
 export default function StatTile({ icon, value, label, accent }: StatTileProps) {
+  const { colors } = useTheme();
   return (
-    <View style={styles.tile}>
-      <View style={[styles.iconWrap, accent && { backgroundColor: colors.orangeTint }]}>
+    <View
+      style={[
+        styles.tile,
+        { backgroundColor: colors.surface, borderColor: colors.line },
+      ]}
+    >
+      <View
+        style={[
+          styles.iconWrap,
+          { backgroundColor: accent ? colors.orangeTint : colors.sageTint },
+        ]}
+      >
         <Ionicons name={icon} size={16} color={accent ? colors.orangeDark : colors.sageDark} />
       </View>
-      <Text style={styles.value} numberOfLines={1} adjustsFontSizeToFit>
+      <Text
+        style={[styles.value, { color: colors.ink }]}
+        numberOfLines={1}
+        adjustsFontSizeToFit
+      >
         {value}
       </Text>
-      <Text style={styles.label} numberOfLines={1}>
+      <Text style={[styles.label, { color: colors.muted }]} numberOfLines={1}>
         {label}
       </Text>
     </View>
@@ -32,16 +48,13 @@ const styles = StyleSheet.create({
     flex: 1,
     padding: 14,
     borderRadius: radius.lg,
-    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: colors.line,
     gap: 2,
   },
   iconWrap: {
     width: 30,
     height: 30,
     borderRadius: 10,
-    backgroundColor: colors.sageTint,
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 8,
@@ -51,11 +64,9 @@ const styles = StyleSheet.create({
     fontSize: 26,
     lineHeight: 32,
     fontWeight: "700",
-    color: colors.ink,
   },
   label: {
     fontSize: 12,
-    color: colors.muted,
     fontWeight: "600",
   },
 });

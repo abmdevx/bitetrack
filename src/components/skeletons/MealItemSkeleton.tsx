@@ -1,10 +1,13 @@
 import { StyleSheet, View } from "react-native";
 
 import { Skeleton } from "@/components/Skeleton";
-import { colors, radius } from "@/config/theme";
+import { radius, type ThemeTokens } from "@/config/theme";
+import { useTheme } from "@/hooks";
 
 /** Matches the layout of `MealItem`. */
 export function MealItemSkeleton() {
+  const theme = useTheme();
+  const styles = createStyles(theme);
   return (
     <View style={styles.item}>
       <Skeleton width={76} height={76} borderRadius={radius.md} />
@@ -17,7 +20,7 @@ export function MealItemSkeleton() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (theme: ThemeTokens) => StyleSheet.create({
   item: {
     flexDirection: "row",
     alignItems: "center",
@@ -25,8 +28,8 @@ const styles = StyleSheet.create({
     padding: 10,
     borderRadius: radius.lg,
     borderWidth: 1,
-    borderColor: colors.line,
-    backgroundColor: colors.surface,
+    borderColor: theme.colors.line,
+    backgroundColor: theme.colors.surface,
     marginBottom: 10,
   },
   lines: {

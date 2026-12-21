@@ -10,8 +10,8 @@ import {
   InputField,
   PrimaryButton,
 } from "@/components";
-import { colors, radius } from "@/config/theme";
-import { useAuth } from "@/hooks";
+import { radius, type ThemeTokens } from "@/config/theme";
+import { useAuth, useTheme } from "@/hooks";
 import {
   PASSWORD_MIN_LENGTH,
   validateConfirmPassword,
@@ -28,6 +28,9 @@ type FieldErrors = {
 };
 
 export default function SignUpScreen() {
+  const theme = useTheme();
+  const { colors } = theme;
+  const styles = createStyles(theme);
   const router = useRouter();
   const emailRef = useRef<ComponentRef<typeof TextInput>>(null);
   const passwordRef = useRef<ComponentRef<typeof TextInput>>(null);
@@ -219,21 +222,21 @@ export default function SignUpScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (theme: ThemeTokens) => StyleSheet.create({
   successCard: {
     alignItems: "center",
     gap: 14,
     padding: 22,
     borderRadius: radius.lg,
-    backgroundColor: colors.surface,
+    backgroundColor: theme.colors.surface,
     borderWidth: 1,
-    borderColor: colors.line,
+    borderColor: theme.colors.line,
   },
   successIcon: {
     width: 64,
     height: 64,
     borderRadius: 32,
-    backgroundColor: colors.sageTint,
+    backgroundColor: theme.colors.sageTint,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -241,6 +244,6 @@ const styles = StyleSheet.create({
     fontSize: 15,
     lineHeight: 22,
     textAlign: "center",
-    color: colors.inkSoft,
+    color: theme.colors.inkSoft,
   },
 });

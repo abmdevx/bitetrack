@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 
-import { colors } from "@/config/theme";
+import type { ThemeColors } from "@/config/theme";
 import { MealType } from "@/types/meal";
 
 export const MEAL_TYPES: MealType[] = ["Breakfast", "Lunch", "Dinner", "Snack"];
@@ -10,12 +10,18 @@ export const MAIN_MEAL_TYPES: MealType[] = ["Breakfast", "Lunch", "Dinner"];
 
 type IconName = keyof typeof Ionicons.glyphMap;
 
-export const MEAL_TYPE_META: Record<
+export function getMealTypeMeta(colors: ThemeColors): Record<
   MealType,
   { icon: IconName; tint: string; fg: string }
-> = {
-  Breakfast: { icon: "cafe-outline", tint: colors.orangeTint, fg: colors.orangeDark },
-  Lunch: { icon: "restaurant-outline", tint: colors.sageTint, fg: colors.sageDark },
-  Dinner: { icon: "moon-outline", tint: "#EADFC9", fg: "#7A5E2E" },
-  Snack: { icon: "nutrition-outline", tint: "#E9E5DA", fg: colors.inkSoft },
-};
+> {
+  return {
+    Breakfast: { icon: "cafe-outline", tint: colors.orangeTint, fg: colors.orangeDark },
+    Lunch: { icon: "restaurant-outline", tint: colors.sageTint, fg: colors.sageDark },
+    Dinner: {
+      icon: "moon-outline",
+      tint: colors.creamDeep,
+      fg: colors.orangeDark,
+    },
+    Snack: { icon: "nutrition-outline", tint: colors.creamDeep, fg: colors.inkSoft },
+  };
+}

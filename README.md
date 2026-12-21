@@ -33,6 +33,7 @@ The app uses **Supabase for email/password authentication and meal data**. Expo 
 - **Meal reminders** — optional one-time local notifications for future meals, with tap-through to meal details
 - **Meal details** — hero photo, full meal information, edit and delete
 - **Profile & stats** — editable display name, meals per category, days tracked and tracking streak
+- **Appearance** — System, Light and Dark themes, with System selected by default
 - **Authentication** — sign up, email confirmation support, sign in, persisted sessions and sign out
 - **Supabase integration** — user-specific meal records, loading and error states with retry, and live sign-in/sign-out route protection
 - **Connectivity feedback** — an app-wide offline banner, plus a clear message when signing in without internet
@@ -49,13 +50,13 @@ The app uses **Supabase for email/password authentication and meal data**. Expo 
 | Framework | React Native 0.88, React 19.3, Expo SDK 58 |
 | Language | TypeScript 6.0 |
 | Navigation | Expo Router 58 (file-based routing, bottom tabs, modal route, protected routes) |
-| State | React Context API (`AuthContext`, `MealContext`, `NetworkStatusContext`, `ToastContext`) |
+| State | React Context API (`AuthContext`, `MealContext`, `NetworkStatusContext`, `ThemeContext`, `ToastContext`) |
 | Backend | Supabase Auth, Postgres and Storage |
 | Media | `expo-image`, `expo-image-picker`, `expo-file-system` |
 | Notifications | `expo-notifications` for device-local meal reminders |
 | Connectivity | `expo-network` for internet reachability status |
 | UI | `@expo/vector-icons`, `react-native-keyboard-controller`, `react-native-reanimated`, `react-native-gesture-handler`, `react-native-safe-area-context` |
-| Session storage | `expo-sqlite` localStorage on phones, the browser's `localStorage` on web |
+| Local preferences | `expo-sqlite` localStorage on phones, the browser's `localStorage` on web |
 | Tooling | ESLint 9, `eslint-config-expo` 58, React Compiler and typed routes |
 
 ## 🚀 Getting Started
@@ -160,8 +161,8 @@ BiteTrack/
 │   │   ├── navigation/         #   TabBarIcon
 │   │   ├── skeletons/          #   Loading placeholders
 │   │   └── index.ts            #   Barrel file
-│   ├── contexts/               # AuthContext, MealContext, NetworkStatusContext, ToastContext
-│   ├── hooks/                  # useAuth, useMeals, useNetworkStatus, useGoBack
+│   ├── contexts/               # AuthContext, MealContext, NetworkStatusContext, ThemeContext, ToastContext
+│   ├── hooks/                  # Feature hooks, including useTheme and useThemedStyles
 │   ├── config/                 # Theme, meal categories, Supabase client and storage setup
 │   ├── services/               # authService, mealService, mealReminderService and Supabase error mapping
 │   ├── types/                  # TypeScript types
@@ -177,7 +178,7 @@ BiteTrack/
 
 ## 🎨 Design System
 
-All design tokens live in [`src/config/theme.ts`](src/config/theme.ts): a warm cream surface palette, sage green as the primary colour, and orange used sparingly as an accent. Headlines and big numbers use a serif display font; body text uses the system font.
+All design tokens live in [`src/config/theme.ts`](src/config/theme.ts), with coordinated light and dark palettes. In Profile, choose **System**, **Light**, or **Dark**; System follows the device appearance and is the default. The selection is persisted locally on the device. Shared components and screens read runtime tokens through `useTheme()` so surfaces, text, controls, navigation, and status bar follow the selected appearance. Headlines and big numbers use a serif display font; body text uses the system font.
 
 | Role | Colour |
 | --- | --- |

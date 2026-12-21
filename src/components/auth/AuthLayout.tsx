@@ -19,7 +19,8 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import BrandMark from "@/components/BrandMark";
-import { colors, type } from "@/config/theme";
+import type { ThemeTokens } from "@/config/theme";
+import { useTheme } from "@/hooks";
 
 export const AuthInputFocusContext = createContext<(() => void) | null>(null);
 
@@ -34,6 +35,8 @@ type AuthLayoutProps = {
 
 /** Shared page structure for the sign-in and sign-up screens. */
 export default function AuthLayout({ title, subtitle, children }: AuthLayoutProps) {
+  const theme = useTheme();
+  const styles = createStyles(theme);
   const scrollViewRef = useRef<ComponentRef<typeof ScrollView>>(null);
   const scrollOffset = useRef(0);
   const keyboardVisibleRef = useRef(false);
@@ -115,10 +118,10 @@ export default function AuthLayout({ title, subtitle, children }: AuthLayoutProp
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (theme: ThemeTokens) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.cream,
+    backgroundColor: theme.colors.cream,
   },
   flex: {
     flex: 1,
@@ -149,7 +152,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   title: {
-    ...type.display,
+    ...theme.type.display,
     textAlign: "center",
     marginTop: 12,
   },
@@ -157,9 +160,9 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   subtitle: {
-    ...type.body,
+    ...theme.type.body,
     textAlign: "center",
-    color: colors.muted,
+    color: theme.colors.muted,
   },
   form: {
     gap: 16,

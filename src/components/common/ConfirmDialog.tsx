@@ -2,7 +2,8 @@ import { Ionicons } from "@expo/vector-icons";
 import { Modal, StyleSheet, Text, View } from "react-native";
 
 import PrimaryButton from "@/components/PrimaryButton";
-import { colors, radius, shadow, type } from "@/config/theme";
+import { radius, type ThemeTokens } from "@/config/theme";
+import { useTheme } from "@/hooks";
 
 type ConfirmDialogProps = {
   visible: boolean;
@@ -28,6 +29,9 @@ export default function ConfirmDialog({
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
+  const theme = useTheme();
+  const { colors } = theme;
+  const styles = createStyles(theme);
   return (
     <Modal
       transparent
@@ -74,10 +78,10 @@ export default function ConfirmDialog({
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (theme: ThemeTokens) => StyleSheet.create({
   backdrop: {
     flex: 1,
-    backgroundColor: colors.overlay,
+    backgroundColor: theme.colors.overlay,
     alignItems: "center",
     justifyContent: "center",
     padding: 24,
@@ -85,11 +89,11 @@ const styles = StyleSheet.create({
   dialog: {
     width: "100%",
     maxWidth: 380,
-    backgroundColor: colors.cream,
+    backgroundColor: theme.colors.cream,
     borderRadius: radius.xl,
     padding: 24,
     alignItems: "center",
-    ...shadow.raised,
+    ...theme.shadow.raised,
   },
   iconWrap: {
     width: 56,
@@ -100,11 +104,11 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   title: {
-    ...type.title,
+    ...theme.type.title,
     textAlign: "center",
   },
   message: {
-    ...type.body,
+    ...theme.type.body,
     textAlign: "center",
     marginTop: 8,
   },

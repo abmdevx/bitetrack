@@ -2,7 +2,8 @@ import { Ionicons } from "@expo/vector-icons";
 import { StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { colors } from "@/config/theme";
+import type { ThemeTokens } from "@/config/theme";
+import { useTheme } from "@/hooks/useTheme";
 
 export const OFFLINE_BANNER_HEIGHT = 48;
 
@@ -12,6 +13,8 @@ type OfflineBannerProps = {
 
 export default function OfflineBanner({ message }: OfflineBannerProps) {
   const insets = useSafeAreaInsets();
+  const theme = useTheme();
+  const styles = createStyles(theme);
 
   return (
     <View
@@ -22,7 +25,7 @@ export default function OfflineBanner({ message }: OfflineBannerProps) {
         <Ionicons
           name="cloud-offline-outline"
           size={19}
-          color={colors.orangeDark}
+          color={theme.colors.orangeDark}
         />
         <Text style={styles.message}>{message}</Text>
       </View>
@@ -30,7 +33,7 @@ export default function OfflineBanner({ message }: OfflineBannerProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (theme: ThemeTokens) => StyleSheet.create({
   banner: {
     position: "absolute",
     left: 0,
@@ -38,9 +41,9 @@ const styles = StyleSheet.create({
     height: OFFLINE_BANNER_HEIGHT,
     justifyContent: "center",
     paddingHorizontal: 20,
-    backgroundColor: colors.orangeTint,
+    backgroundColor: theme.colors.orangeTint,
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: colors.orange,
+    borderBottomColor: theme.colors.orange,
     zIndex: 10,
   },
   content: {
@@ -53,7 +56,7 @@ const styles = StyleSheet.create({
   },
   message: {
     flex: 1,
-    color: colors.ink,
+    color: theme.colors.ink,
     fontSize: 14,
     fontWeight: "600",
   },

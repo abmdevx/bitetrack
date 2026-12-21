@@ -8,7 +8,8 @@ import {
   ViewStyle,
 } from "react-native";
 
-import { colors, radius } from "@/config/theme";
+import { radius } from "@/config/theme";
+import { useTheme } from "@/hooks";
 
 type PrimaryButtonProps = {
   title: string;
@@ -20,13 +21,6 @@ type PrimaryButtonProps = {
   style?: StyleProp<ViewStyle>;
 };
 
-const VARIANTS = {
-  primary: { bg: colors.sageDark, fg: colors.cream, border: colors.sageDark },
-  secondary: { bg: colors.surface, fg: colors.sageDeep, border: colors.line },
-  danger: { bg: colors.dangerTint, fg: colors.danger, border: colors.dangerTint },
-  ghost: { bg: "transparent", fg: colors.sageDark, border: "transparent" },
-} as const;
-
 export default function PrimaryButton({
   title,
   onPress,
@@ -36,7 +30,13 @@ export default function PrimaryButton({
   disabled,
   style,
 }: PrimaryButtonProps) {
-  const palette = VARIANTS[variant];
+  const { colors } = useTheme();
+  const palette = {
+    primary: { bg: colors.sageDark, fg: colors.cream, border: colors.sageDark },
+    secondary: { bg: colors.surface, fg: colors.sageDeep, border: colors.line },
+    danger: { bg: colors.dangerTint, fg: colors.danger, border: colors.dangerTint },
+    ghost: { bg: "transparent", fg: colors.sageDark, border: "transparent" },
+  }[variant];
   const inactive = disabled || loading;
 
   return (

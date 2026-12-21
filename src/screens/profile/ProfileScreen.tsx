@@ -14,18 +14,22 @@ import {
   Skeleton,
   StatTile,
 } from "@/components";
-import { MEAL_TYPES, MEAL_TYPE_META } from "@/config/meals";
-import { colors, displayFont, radius, type } from "@/config/theme";
+import { getMealTypeMeta, MEAL_TYPES } from "@/config/meals";
+import { displayFont, radius, type ThemeTokens } from "@/config/theme";
 import { useToast } from "@/contexts/ToastContext";
-import { useAuth, useMeals } from "@/hooks";
+import { useAuth, useMeals, useTheme } from "@/hooks";
 import { updateDisplayName } from "@/services/authService";
 import { countByType, getStreak } from "@/utils/meals";
 import { getDisplayName } from "@/utils/user";
 
 export default function ProfileScreen() {
+  const theme = useTheme();
+  const { colors } = theme;
+  const styles = createStyles(theme);
   const { meals, isLoading, error } = useMeals();
   const { user, signOut } = useAuth();
   const { showToast } = useToast();
+  const mealTypeMeta = getMealTypeMeta(colors);
 
   const displayName = getDisplayName(user);
 
@@ -127,7 +131,7 @@ export default function ProfileScreen() {
           />
           <Card style={styles.mix}>
             {MEAL_TYPES.map((t) => {
-              const meta = MEAL_TYPE_META[t];
+              const meta = mealTypeMeta[t];
               return (
                 <View key={t} style={styles.mixRow}>
                   <View style={[styles.mixIcon, { backgroundColor: meta.tint }]}>
@@ -144,6 +148,38 @@ export default function ProfileScreen() {
                   </View>
                   <Text style={styles.mixCount}>{counts[t]}</Text>
                 </View>
+              );
+            })}
+          </Card>
+        </View>
+
+        <View>
+          <SectionHeader title="Appearance" caption="Choose how BiteTrack looks" />
+          <Card style={styles.appearance}>
+            {([
+              ["system", "System", "Match your device setting"],
+              ["light", "Light", "Use the light theme"],
+              ["dark", "Dark", "Use the dark theme"],
+            ] as const).map(([preference, label, description]) => {
+              const selected = theme.preference === preference;
+              return (
+                <Pressable
+                  key={preference}
+                  accessibilityRole="radio"
+                  accessibilityState={{ selected }}
+                  onPress={() => theme.setPreference(preference)}
+                  style={styles.appearanceOption}
+                >
+                  <View style={styles.appearanceText}>
+                    <Text style={styles.appearanceLabel}>{label}</Text>
+                    <Text style={styles.appearanceDescription}>{description}</Text>
+                  </View>
+                  <Ionicons
+                    name={selected ? "radio-button-on" : "radio-button-off"}
+                    size={21}
+                    color={selected ? colors.sageDark : colors.muted}
+                  />
+                </Pressable>
               );
             })}
           </Card>
@@ -192,10 +228,10 @@ export default function ProfileScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (theme: ThemeTokens) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.cream,
+    backgroundColor: theme.colors.cream,
   },
   content: {
     padding: 20,
@@ -219,7 +255,7 @@ const styles = StyleSheet.create({
     width: 64,
     height: 64,
     borderRadius: 32,
-    backgroundColor: colors.sageDark,
+    backgroundColor: theme.colors.sageDark,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -227,24 +263,24 @@ const styles = StyleSheet.create({
     fontFamily: displayFont,
     fontSize: 28,
     fontWeight: "700",
-    color: colors.cream,
+    color: theme.colors.cream,
   },
   identityText: {
     flex: 1,
     gap: 2,
   },
   name: {
-    ...type.title,
+    ...theme.type.title,
   },
   sub: {
     fontSize: 13,
-    color: colors.muted,
+    color: theme.colors.muted,
   },
   editButton: {
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: colors.sageTint,
+    backgroundColor: theme.colors.sageTint,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -254,6 +290,30 @@ const styles = StyleSheet.create({
   },
   mix: {
     gap: 14,
+  },
+  appearance: {
+    gap: 4,
+  },
+  appearanceOption: {
+    minHeight: 52,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 12,
+    paddingVertical: 8,
+  },
+  appearanceText: {
+    flex: 1,
+    gap: 2,
+  },
+  appearanceLabel: {
+    fontSize: 15,
+    fontWeight: "600",
+    color: theme.colors.ink,
+  },
+  appearanceDescription: {
+    fontSize: 12,
+    color: theme.colors.muted,
   },
   mixRow: {
     flexDirection: "row",
@@ -271,13 +331,13 @@ const styles = StyleSheet.create({
     width: 78,
     fontSize: 14,
     fontWeight: "600",
-    color: colors.ink,
+    color: theme.colors.ink,
   },
   track: {
     flex: 1,
     height: 8,
     borderRadius: 4,
-    backgroundColor: colors.creamDeep,
+    backgroundColor: theme.colors.creamDeep,
     overflow: "hidden",
   },
   fill: {
@@ -289,7 +349,7 @@ const styles = StyleSheet.create({
     textAlign: "right",
     fontSize: 14,
     fontWeight: "700",
-    color: colors.inkSoft,
+    color: theme.colors.inkSoft,
   },
   account: {
     gap: 10,
@@ -297,7 +357,7 @@ const styles = StyleSheet.create({
   accountNote: {
     fontSize: 13,
     textAlign: "center",
-    color: colors.muted,
+    color: theme.colors.muted,
   },
   sheetBody: {
     gap: 12,

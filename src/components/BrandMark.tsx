@@ -1,7 +1,8 @@
 import { Image } from "expo-image";
 import { StyleSheet, Text, View } from "react-native";
 
-import { colors, displayFont } from "@/config/theme";
+import { displayFont } from "@/config/theme";
+import { useTheme } from "@/hooks";
 
 type BrandMarkProps = {
   /** Height and width of the logo image, in pixels. */
@@ -18,6 +19,8 @@ export default function BrandMark({
   showWordmark = true,
   stacked = false,
 }: BrandMarkProps) {
+  const { colors } = useTheme();
+  const styles = createStyles(colors.sageDeep);
   return (
     <View
       style={[styles.container, stacked && styles.stacked]}
@@ -40,7 +43,7 @@ export default function BrandMark({
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (wordmarkColor: string) => StyleSheet.create({
   container: {
     flexDirection: "row",
     alignItems: "center",
@@ -53,7 +56,7 @@ const styles = StyleSheet.create({
   wordmark: {
     fontFamily: displayFont,
     fontWeight: "700",
-    color: colors.sageDeep,
+    color: wordmarkColor,
     letterSpacing: -0.2,
   },
 });

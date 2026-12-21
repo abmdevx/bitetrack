@@ -1,7 +1,8 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
-import { colors, radius } from "@/config/theme";
+import { radius, type ThemeTokens } from "@/config/theme";
+import { useTheme } from "@/hooks";
 
 type PickerFieldProps = {
   label: string;
@@ -12,6 +13,9 @@ type PickerFieldProps = {
 
 /** Looks like an input, opens a picker sheet when tapped. */
 export default function PickerField({ label, value, icon, onPress }: PickerFieldProps) {
+  const theme = useTheme();
+  const { colors } = theme;
+  const styles = createStyles(theme);
   return (
     <View style={styles.wrapper}>
       <Text style={styles.label}>{label}</Text>
@@ -19,7 +23,10 @@ export default function PickerField({ label, value, icon, onPress }: PickerField
         accessibilityRole="button"
         accessibilityLabel={`${label}: ${value}`}
         onPress={onPress}
-        style={({ pressed }) => [styles.field, pressed && { backgroundColor: colors.white }]}
+        style={({ pressed }) => [
+          styles.field,
+          pressed && { backgroundColor: colors.creamDeep },
+        ]}
       >
         <Ionicons name={icon} size={20} color={colors.sageDark} />
         <Text style={styles.value} numberOfLines={1}>
@@ -31,7 +38,7 @@ export default function PickerField({ label, value, icon, onPress }: PickerField
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (theme: ThemeTokens) => StyleSheet.create({
   wrapper: {
     flex: 1,
     gap: 8,
@@ -39,7 +46,7 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 14,
     fontWeight: "700",
-    color: colors.ink,
+    color: theme.colors.ink,
   },
   field: {
     height: 54,
@@ -49,13 +56,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     borderRadius: radius.md,
     borderWidth: 1.5,
-    borderColor: colors.line,
-    backgroundColor: colors.surface,
+    borderColor: theme.colors.line,
+    backgroundColor: theme.colors.surface,
   },
   value: {
     flex: 1,
     fontSize: 15,
     fontWeight: "600",
-    color: colors.ink,
+    color: theme.colors.ink,
   },
 });

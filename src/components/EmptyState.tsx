@@ -3,7 +3,8 @@ import { Image } from "expo-image";
 import { StyleSheet, Text, View } from "react-native";
 
 import PrimaryButton from "@/components/PrimaryButton";
-import { colors, type } from "@/config/theme";
+import type { ThemeTokens } from "@/config/theme";
+import { useTheme } from "@/hooks";
 
 type EmptyStateProps = {
   icon?: keyof typeof Ionicons.glyphMap;
@@ -25,6 +26,9 @@ export default function EmptyState({
   onActionPress,
   actionIcon,
 }: EmptyStateProps) {
+  const theme = useTheme();
+  const { colors } = theme;
+  const styles = createStyles(theme);
   return (
     <View style={styles.container}>
       {showBrandMark ? (
@@ -58,7 +62,7 @@ export default function EmptyState({
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (theme: ThemeTokens) => StyleSheet.create({
   container: {
     alignItems: "center",
     paddingHorizontal: 32,
@@ -73,9 +77,9 @@ const styles = StyleSheet.create({
     width: 132,
     height: 132,
     borderRadius: 66,
-    backgroundColor: colors.sageWash,
+    backgroundColor: theme.colors.sageWash,
     borderWidth: 1.5,
-    borderColor: colors.line,
+    borderColor: theme.colors.line,
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 24,
@@ -84,7 +88,7 @@ const styles = StyleSheet.create({
     width: 88,
     height: 88,
     borderRadius: 44,
-    backgroundColor: colors.sageTint,
+    backgroundColor: theme.colors.sageTint,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -95,14 +99,14 @@ const styles = StyleSheet.create({
     width: 14,
     height: 14,
     borderRadius: 7,
-    backgroundColor: colors.orange,
+    backgroundColor: theme.colors.orange,
   },
   title: {
-    ...type.title,
+    ...theme.type.title,
     textAlign: "center",
   },
   message: {
-    ...type.body,
+    ...theme.type.body,
     textAlign: "center",
     marginTop: 8,
     maxWidth: 300,

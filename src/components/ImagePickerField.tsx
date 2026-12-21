@@ -5,7 +5,8 @@ import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import BottomSheet from "@/components/common/BottomSheet";
-import { colors, radius } from "@/config/theme";
+import { radius, type ThemeTokens } from "@/config/theme";
+import { useTheme } from "@/hooks";
 
 type ImagePickerFieldProps = {
   value?: string;
@@ -16,6 +17,9 @@ type ImagePickerFieldProps = {
 const SHEET_CLOSE_DELAY_MS = 380;
 
 export default function ImagePickerField({ value, onChange }: ImagePickerFieldProps) {
+  const theme = useTheme();
+  const { colors } = theme;
+  const styles = createStyles(theme);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
 
@@ -122,12 +126,18 @@ function SheetOption({
   onPress: () => void;
   danger?: boolean;
 }) {
+  const theme = useTheme();
+  const { colors } = theme;
+  const styles = createStyles(theme);
   const color = danger ? colors.danger : colors.sageDeep;
   return (
     <Pressable
       accessibilityRole="button"
       onPress={onPress}
-      style={({ pressed }) => [styles.option, pressed && { backgroundColor: colors.white }]}
+      style={({ pressed }) => [
+        styles.option,
+        pressed && { backgroundColor: colors.creamDeep },
+      ]}
     >
       <View style={[styles.optionIcon, { backgroundColor: danger ? colors.dangerTint : colors.sageTint }]}>
         <Ionicons name={icon} size={20} color={color} />
@@ -137,26 +147,26 @@ function SheetOption({
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (theme: ThemeTokens) => StyleSheet.create({
   wrapper: {
     gap: 8,
   },
   label: {
     fontSize: 14,
     fontWeight: "700",
-    color: colors.ink,
+    color: theme.colors.ink,
   },
   tile: {
     width: "100%",
     aspectRatio: 1.7,
     borderRadius: radius.lg,
     overflow: "hidden",
-    backgroundColor: colors.sageWash,
+    backgroundColor: theme.colors.sageWash,
   },
   tileEmpty: {
     borderWidth: 1.5,
     borderStyle: "dashed",
-    borderColor: colors.sage,
+    borderColor: theme.colors.sage,
   },
   placeholder: {
     flex: 1,
@@ -169,7 +179,7 @@ const styles = StyleSheet.create({
     width: 56,
     height: 56,
     borderRadius: 28,
-    backgroundColor: colors.sageTint,
+    backgroundColor: theme.colors.sageTint,
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 6,
@@ -177,11 +187,11 @@ const styles = StyleSheet.create({
   placeholderTitle: {
     fontSize: 16,
     fontWeight: "700",
-    color: colors.sageDeep,
+    color: theme.colors.sageDeep,
   },
   placeholderHint: {
     fontSize: 13,
-    color: colors.muted,
+    color: theme.colors.muted,
     textAlign: "center",
   },
   changePill: {
@@ -197,13 +207,13 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(38, 48, 42, 0.72)",
   },
   changeText: {
-    color: colors.cream,
+    color: theme.colors.cream,
     fontSize: 13,
     fontWeight: "700",
   },
   message: {
     fontSize: 13,
-    color: colors.danger,
+    color: theme.colors.danger,
   },
   options: {
     gap: 8,
@@ -214,9 +224,9 @@ const styles = StyleSheet.create({
     gap: 14,
     padding: 12,
     borderRadius: radius.md,
-    backgroundColor: colors.surface,
+    backgroundColor: theme.colors.surface,
     borderWidth: 1,
-    borderColor: colors.line,
+    borderColor: theme.colors.line,
   },
   optionIcon: {
     width: 40,

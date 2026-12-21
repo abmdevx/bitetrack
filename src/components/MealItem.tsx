@@ -3,7 +3,8 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import CategoryBadge from "@/components/CategoryBadge";
 import FoodImage from "@/components/FoodImage";
-import { colors, radius, shadow, type } from "@/config/theme";
+import { radius, type ThemeTokens } from "@/config/theme";
+import { useTheme } from "@/hooks";
 import { MealType } from "@/types/meal";
 import { formatShortDate, formatTime } from "@/utils/date";
 
@@ -29,6 +30,9 @@ export default function MealItem({
   onPress,
   onDelete,
 }: MealItemProps) {
+  const theme = useTheme();
+  const { colors } = theme;
+  const styles = createStyles(theme);
   const when = [date ? formatShortDate(date) : null, time ? formatTime(time) : null]
     .filter(Boolean)
     .join(" at ");
@@ -74,18 +78,18 @@ export default function MealItem({
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (theme: ThemeTokens) => StyleSheet.create({
   container: {
     flexDirection: "row",
     alignItems: "center",
     gap: 14,
-    backgroundColor: colors.surface,
+    backgroundColor: theme.colors.surface,
     padding: 10,
     borderRadius: radius.lg,
     borderWidth: 1,
-    borderColor: colors.line,
+    borderColor: theme.colors.line,
     marginBottom: 10,
-    ...shadow.card,
+    ...theme.shadow.card,
   },
   pressed: {
     opacity: 0.9,
@@ -101,7 +105,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   name: {
-    ...type.title,
+    ...theme.type.title,
     fontSize: 18,
     lineHeight: 24,
   },
@@ -113,11 +117,11 @@ const styles = StyleSheet.create({
   },
   when: {
     fontSize: 13,
-    color: colors.muted,
+    color: theme.colors.muted,
   },
   notes: {
     fontSize: 13,
-    color: colors.muted,
+    color: theme.colors.muted,
   },
   deleteButton: {
     width: 36,

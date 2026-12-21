@@ -1,6 +1,7 @@
 import { Pressable, ScrollView, StyleSheet, Text } from "react-native";
 
-import { colors, radius } from "@/config/theme";
+import { radius } from "@/config/theme";
+import { useTheme } from "@/hooks";
 
 type FilterChipsProps<T extends string> = {
   options: readonly T[];
@@ -13,6 +14,7 @@ export default function FilterChips<T extends string>({
   selected,
   onSelect,
 }: FilterChipsProps<T>) {
+  const { colors } = useTheme();
   return (
     <ScrollView
       horizontal
@@ -27,9 +29,17 @@ export default function FilterChips<T extends string>({
             accessibilityRole="button"
             accessibilityState={{ selected: active }}
             onPress={() => onSelect(option)}
-            style={[styles.chip, active && styles.chipActive]}
+            style={[
+              styles.chip,
+              {
+                backgroundColor: active ? colors.sageDark : colors.surface,
+                borderColor: active ? colors.sageDark : colors.line,
+              },
+            ]}
           >
-            <Text style={[styles.text, active && styles.textActive]}>{option}</Text>
+            <Text style={[styles.text, { color: active ? colors.cream : colors.inkSoft }]}>
+              {option}
+            </Text>
           </Pressable>
         );
       })}
@@ -47,19 +57,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     borderRadius: radius.pill,
     borderWidth: 1,
-    borderColor: colors.line,
-    backgroundColor: colors.surface,
-  },
-  chipActive: {
-    backgroundColor: colors.sageDark,
-    borderColor: colors.sageDark,
   },
   text: {
     fontSize: 14,
     fontWeight: "600",
-    color: colors.inkSoft,
-  },
-  textActive: {
-    color: colors.cream,
   },
 });

@@ -4,7 +4,8 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import BottomSheet from "@/components/common/BottomSheet";
 import PickerField from "@/components/PickerField";
 import PrimaryButton from "@/components/PrimaryButton";
-import { colors, radius } from "@/config/theme";
+import { radius, type ThemeTokens } from "@/config/theme";
+import { useTheme } from "@/hooks";
 import { formatTime, nowTime, pad } from "@/utils/date";
 
 type TimeFieldProps = {
@@ -48,6 +49,8 @@ function split(time24: string) {
 }
 
 function TimeWheel({ value, onConfirm }: { value: string; onConfirm: (time: string) => void }) {
+  const theme = useTheme();
+  const styles = createStyles(theme);
   const initial = split(value);
   const [hour, setHour] = useState(initial.hour);
   const [minute, setMinute] = useState(initial.minute);
@@ -87,6 +90,8 @@ type ColumnProps = {
 };
 
 function Column({ items, selected, onSelect, narrow }: ColumnProps) {
+  const theme = useTheme();
+  const styles = createStyles(theme);
   const ref = useRef<ComponentRef<typeof ScrollView>>(null);
   const scrollTo = (animated: boolean) => {
     const index = Math.max(0, items.findIndex((i) => i.value === selected));
@@ -124,7 +129,7 @@ function Column({ items, selected, onSelect, narrow }: ColumnProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (theme: ThemeTokens) => StyleSheet.create({
   columns: {
     flexDirection: "row",
     alignItems: "center",
@@ -135,7 +140,7 @@ const styles = StyleSheet.create({
   colon: {
     fontSize: 24,
     fontWeight: "700",
-    color: colors.muted,
+    color: theme.colors.muted,
   },
   column: {
     flex: 1,
@@ -152,15 +157,15 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
   },
   itemActive: {
-    backgroundColor: colors.sageDark,
+    backgroundColor: theme.colors.sageDark,
   },
   itemText: {
     fontSize: 20,
     fontWeight: "600",
-    color: colors.inkSoft,
+    color: theme.colors.inkSoft,
   },
   itemTextActive: {
-    color: colors.cream,
+    color: theme.colors.cream,
   },
   actions: {
     flexDirection: "row",

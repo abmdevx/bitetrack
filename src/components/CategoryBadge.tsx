@@ -1,8 +1,9 @@
 import { Ionicons } from "@expo/vector-icons";
 import { StyleSheet, Text, View } from "react-native";
 
-import { MEAL_TYPE_META } from "@/config/meals";
+import { getMealTypeMeta } from "@/config/meals";
 import { radius } from "@/config/theme";
+import { useTheme } from "@/hooks";
 import { MealType } from "@/types/meal";
 
 type CategoryBadgeProps = {
@@ -11,7 +12,8 @@ type CategoryBadgeProps = {
 };
 
 export default function CategoryBadge({ type, size = "md" }: CategoryBadgeProps) {
-  const meta = MEAL_TYPE_META[type];
+  const { colors } = useTheme();
+  const meta = getMealTypeMeta(colors)[type];
   const small = size === "sm";
 
   return (

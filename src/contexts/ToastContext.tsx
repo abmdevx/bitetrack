@@ -11,7 +11,8 @@ import { Animated, Platform, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { OFFLINE_BANNER_HEIGHT } from "@/components/OfflineBanner";
-import { colors, radius, shadow } from "@/config/theme";
+import { radius, type ThemeTokens } from "@/config/theme";
+import { useTheme } from "@/hooks/useTheme";
 import { useNetworkStatus } from "@/hooks/useNetworkStatus";
 
 type ToastTone = "success" | "info";
@@ -27,6 +28,9 @@ const useNative = Platform.OS !== "web";
 export const ToastProvider = ({ children }: { children: ReactNode }) => {
   const insets = useSafeAreaInsets();
   const { isOffline } = useNetworkStatus();
+  const theme = useTheme();
+  const { colors } = theme;
+  const styles = createStyles(theme);
   const [toast, setToast] = useState<{ message: string; tone: ToastTone } | null>(null);
   const [progress] = useState(() => new Animated.Value(0));
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -109,7 +113,7 @@ export const useToast = () => {
   return context;
 };
 
-const styles = StyleSheet.create({
+const createStyles = (theme: ThemeTokens) => StyleSheet.create({
   root: { flex: 1 },
   wrap: {
     position: "absolute",
@@ -126,19 +130,19 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     paddingHorizontal: 16,
     borderRadius: radius.pill,
-    backgroundColor: colors.sageDeep,
-    ...shadow.raised,
+    backgroundColor: theme.colors.sageDeep,
+    ...theme.shadow.raised,
   },
   iconWrap: {
     width: 22,
     height: 22,
     borderRadius: 11,
-    backgroundColor: colors.sage,
+    backgroundColor: theme.colors.sage,
     alignItems: "center",
     justifyContent: "center",
   },
   text: {
-    color: colors.cream,
+    color: theme.colors.cream,
     fontSize: 14,
     fontWeight: "600",
     flexShrink: 1,

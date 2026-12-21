@@ -4,7 +4,8 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import BottomSheet from "@/components/common/BottomSheet";
 import PickerField from "@/components/PickerField";
-import { colors } from "@/config/theme";
+import type { ThemeTokens } from "@/config/theme";
+import { useTheme } from "@/hooks";
 import {
   MONTH_NAMES,
   formatShortDate,
@@ -45,6 +46,9 @@ export default function DateField({ value, onChange, label = "Date" }: DateField
 }
 
 function Calendar({ value, onSelect }: { value: string; onSelect: (iso: string) => void }) {
+  const theme = useTheme();
+  const { colors } = theme;
+  const styles = createStyles(theme);
   const today = todayISO();
   const selected = parseISODate(value);
   const [cursor, setCursor] = useState({ year: selected.getFullYear(), month: selected.getMonth() });
@@ -128,7 +132,7 @@ function Calendar({ value, onSelect }: { value: string; onSelect: (iso: string) 
                 <Text
                   style={[
                     styles.dayText,
-                    isPast && { color: "#BDB8A8" },
+                    isPast && { color: colors.muted },
                     isSelected && { color: colors.cream },
                   ]}
                 >
@@ -143,7 +147,7 @@ function Calendar({ value, onSelect }: { value: string; onSelect: (iso: string) 
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (theme: ThemeTokens) => StyleSheet.create({
   monthRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -153,15 +157,15 @@ const styles = StyleSheet.create({
   monthTitle: {
     fontSize: 16,
     fontWeight: "700",
-    color: colors.ink,
+    color: theme.colors.ink,
   },
   navButton: {
     width: 38,
     height: 38,
     borderRadius: 19,
-    backgroundColor: colors.surface,
+    backgroundColor: theme.colors.surface,
     borderWidth: 1,
-    borderColor: colors.line,
+    borderColor: theme.colors.line,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -174,7 +178,7 @@ const styles = StyleSheet.create({
     textAlign: "center",
     fontSize: 12,
     fontWeight: "700",
-    color: colors.muted,
+    color: theme.colors.muted,
   },
   grid: {
     flexDirection: "row",
@@ -194,14 +198,14 @@ const styles = StyleSheet.create({
   },
   dayToday: {
     borderWidth: 1.5,
-    borderColor: colors.orange,
+    borderColor: theme.colors.orange,
   },
   daySelected: {
-    backgroundColor: colors.sageDark,
+    backgroundColor: theme.colors.sageDark,
   },
   dayText: {
     fontSize: 15,
     fontWeight: "600",
-    color: colors.ink,
+    color: theme.colors.ink,
   },
 });

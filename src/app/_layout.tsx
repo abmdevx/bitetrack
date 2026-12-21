@@ -8,12 +8,12 @@ import { KeyboardProvider } from "@/components/common/KeyboardSupport";
 import OfflineBanner, {
   OFFLINE_BANNER_HEIGHT,
 } from "@/components/OfflineBanner";
-import { colors } from "@/config/theme";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { MealProvider } from "@/contexts/MealContext";
 import { NetworkStatusProvider } from "@/contexts/NetworkStatusContext";
+import { ThemeProvider } from "@/contexts/ThemeContext";
 import { ToastProvider } from "@/contexts/ToastContext";
-import { useAuth, useNetworkStatus } from "@/hooks";
+import { useAuth, useNetworkStatus, useTheme } from "@/hooks";
 import {
   addMealReminderResponseListener,
   clearLastMealReminderResponse,
@@ -27,6 +27,7 @@ function RootNavigator() {
   const router = useRouter();
   const { isAuthenticated, isLoading } = useAuth();
   const { isOffline } = useNetworkStatus();
+  const { colors, scheme } = useTheme();
   const [pendingReminder, setPendingReminder] = useState(() => {
     const mealId = getLastMealReminderMealId();
     return mealId ? { mealId, sequence: 0 } : null;
@@ -67,6 +68,7 @@ function RootNavigator() {
 
   return (
     <View style={styles.root}>
+      <StatusBar style={scheme === "dark" ? "light" : "dark"} />
       <Stack
         screenOptions={{
           headerShown: false,
@@ -107,16 +109,17 @@ function RootNavigator() {
 export default function RootLayout() {
   return (
     <KeyboardProvider>
-      <NetworkStatusProvider>
-        <AuthProvider>
-          <MealProvider>
-            <ToastProvider>
-              <StatusBar style="dark" />
-              <RootNavigator />
-            </ToastProvider>
-          </MealProvider>
-        </AuthProvider>
-      </NetworkStatusProvider>
+      <ThemeProvider>
+        <NetworkStatusProvider>
+          <AuthProvider>
+            <MealProvider>
+              <ToastProvider>
+                <RootNavigator />
+              </ToastProvider>
+            </MealProvider>
+          </AuthProvider>
+        </NetworkStatusProvider>
+      </ThemeProvider>
     </KeyboardProvider>
   );
 }

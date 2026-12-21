@@ -1,7 +1,8 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable, StyleSheet, TextInput, View } from "react-native";
 
-import { colors, radius } from "@/config/theme";
+import { radius, type ThemeTokens } from "@/config/theme";
+import { useTheme } from "@/hooks";
 
 type SearchBarProps = {
   value: string;
@@ -14,6 +15,9 @@ export default function SearchBar({
   onChangeText,
   placeholder = "Search meals",
 }: SearchBarProps) {
+  const theme = useTheme();
+  const { colors } = theme;
+  const styles = createStyles(theme);
   return (
     <View style={styles.container}>
       <Ionicons name="search-outline" size={20} color={colors.muted} />
@@ -22,7 +26,7 @@ export default function SearchBar({
         value={value}
         onChangeText={onChangeText}
         placeholder={placeholder}
-        placeholderTextColor="#A39F91"
+        placeholderTextColor={colors.muted}
         returnKeyType="search"
         autoCorrect={false}
         style={styles.input}
@@ -43,7 +47,7 @@ export default function SearchBar({
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (theme: ThemeTokens) => StyleSheet.create({
   container: {
     height: 50,
     flexDirection: "row",
@@ -52,14 +56,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     borderRadius: radius.pill,
     borderWidth: 1,
-    borderColor: colors.line,
-    backgroundColor: colors.surface,
+    borderColor: theme.colors.line,
+    backgroundColor: theme.colors.surface,
   },
   input: {
     flex: 1,
     height: "100%",
     fontSize: 16,
-    color: colors.ink,
+    color: theme.colors.ink,
     outlineWidth: 0,
   },
 });

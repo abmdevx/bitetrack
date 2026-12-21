@@ -11,7 +11,8 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { colors, radius, type } from "@/config/theme";
+import { radius, type ThemeTokens } from "@/config/theme";
+import { useTheme } from "@/hooks";
 
 type BottomSheetProps = {
   visible: boolean;
@@ -28,6 +29,8 @@ const useNativeDriver = Platform.OS !== "web";
  */
 export default function BottomSheet({ visible, onClose, title, children }: BottomSheetProps) {
   const insets = useSafeAreaInsets();
+  const theme = useTheme();
+  const styles = createStyles(theme);
   // `exited` is true once the close animation has finished. Only animation callbacks
   // change it, so no state is set synchronously inside the effect.
   const [exited, setExited] = useState(!visible);
@@ -61,7 +64,7 @@ export default function BottomSheet({ visible, onClose, title, children }: Botto
     <Modal transparent visible animationType="none" onRequestClose={onClose} statusBarTranslucent>
       <View style={styles.root}>
         <Animated.View
-          style={[StyleSheet.absoluteFill, { backgroundColor: colors.overlay, opacity: progress }]}
+          style={[StyleSheet.absoluteFill, { backgroundColor: theme.colors.overlay, opacity: progress }]}
         >
           <Pressable
             style={styles.flex}
@@ -96,11 +99,11 @@ export default function BottomSheet({ visible, onClose, title, children }: Botto
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (theme: ThemeTokens) => StyleSheet.create({
   root: { flex: 1, justifyContent: "flex-end" },
   flex: { flex: 1 },
   sheet: {
-    backgroundColor: colors.cream,
+    backgroundColor: theme.colors.cream,
     borderTopLeftRadius: radius.xl,
     borderTopRightRadius: radius.xl,
     paddingHorizontal: 20,
@@ -114,11 +117,11 @@ const styles = StyleSheet.create({
     width: 40,
     height: 4,
     borderRadius: 2,
-    backgroundColor: colors.line,
+    backgroundColor: theme.colors.line,
     marginBottom: 16,
   },
   title: {
-    ...type.title,
+    ...theme.type.title,
     marginBottom: 16,
   },
 });

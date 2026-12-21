@@ -3,7 +3,8 @@ import { Image } from "expo-image";
 import { useState } from "react";
 import { ImageStyle, StyleProp, StyleSheet, View, ViewStyle } from "react-native";
 
-import { MEAL_TYPE_META } from "@/config/meals";
+import { getMealTypeMeta } from "@/config/meals";
+import { useTheme } from "@/hooks";
 import { MealType } from "@/types/meal";
 
 type FoodImageProps = {
@@ -19,7 +20,8 @@ type FoodImageProps = {
  */
 export default function FoodImage({ uri, type, style, iconSize = 28 }: FoodImageProps) {
   const [failedUri, setFailedUri] = useState<string | undefined>();
-  const meta = MEAL_TYPE_META[type];
+  const { colors } = useTheme();
+  const meta = getMealTypeMeta(colors)[type];
 
   if (!uri || failedUri === uri) {
     return (

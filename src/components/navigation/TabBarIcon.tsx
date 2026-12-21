@@ -1,7 +1,8 @@
 import { Ionicons } from "@expo/vector-icons";
 import { StyleSheet, View, ColorValue } from "react-native";
 
-import { colors, radius } from "@/config/theme";
+import { radius } from "@/config/theme";
+import { useTheme } from "@/hooks";
 
 type IconName = keyof typeof Ionicons.glyphMap;
 
@@ -19,10 +20,11 @@ export default function TabBarIcon({
   color,
   focused,
 }: TabBarIconProps) {
+  const { colors } = useTheme();
   const iconColor = typeof color === "string" ? color : undefined;
 
   return (
-    <View style={[styles.pill, focused && styles.pillActive]}>
+    <View style={[styles.pill, focused && { backgroundColor: colors.sageTint }]}>
       <Ionicons
         name={focused ? focusedName : name}
         size={22}
@@ -39,8 +41,5 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     alignItems: "center",
     justifyContent: "center",
-  },
-  pillActive: {
-    backgroundColor: colors.sageTint,
   },
 });

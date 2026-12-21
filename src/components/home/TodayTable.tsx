@@ -3,7 +3,8 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import FoodImage from "@/components/FoodImage";
 import { MEAL_TYPES } from "@/config/meals";
-import { colors, radius } from "@/config/theme";
+import { radius, type ThemeTokens } from "@/config/theme";
+import { useTheme } from "@/hooks";
 import { Meal, MealType } from "@/types/meal";
 import { formatTime } from "@/utils/date";
 
@@ -19,6 +20,9 @@ type TodayTableProps = {
  * an empty slot is a dashed plate inviting you to add one.
  */
 export default function TodayTable({ meals, onSlotPress }: TodayTableProps) {
+  const theme = useTheme();
+  const { colors } = theme;
+  const styles = createStyles(theme);
   return (
     <View style={styles.row}>
       {MEAL_TYPES.map((type) => {
@@ -59,7 +63,7 @@ export default function TodayTable({ meals, onSlotPress }: TodayTableProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (theme: ThemeTokens) => StyleSheet.create({
   row: {
     flexDirection: "row",
     gap: 10,
@@ -75,7 +79,7 @@ const styles = StyleSheet.create({
     aspectRatio: 1,
     borderRadius: radius.pill,
     borderWidth: 2,
-    borderColor: colors.sageDark,
+    borderColor: theme.colors.sageDark,
     padding: 3,
     marginBottom: 8,
   },
@@ -89,8 +93,8 @@ const styles = StyleSheet.create({
     maxWidth: 84,
     borderWidth: 1.5,
     borderStyle: "dashed",
-    borderColor: colors.sage,
-    backgroundColor: colors.sageWash,
+    borderColor: theme.colors.sage,
+    backgroundColor: theme.colors.sageWash,
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 8,
@@ -103,22 +107,22 @@ const styles = StyleSheet.create({
     height: 20,
     borderRadius: 10,
     paddingHorizontal: 5,
-    backgroundColor: colors.orange,
+    backgroundColor: theme.colors.orange,
     alignItems: "center",
     justifyContent: "center",
   },
   countText: {
     fontSize: 11,
     fontWeight: "800",
-    color: colors.white,
+    color: theme.colors.white,
   },
   type: {
     fontSize: 13,
     fontWeight: "700",
-    color: colors.ink,
+    color: theme.colors.ink,
   },
   sub: {
     fontSize: 12,
-    color: colors.muted,
+    color: theme.colors.muted,
   },
 });

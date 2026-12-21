@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
-import { colors, type } from "@/config/theme";
+import type { ThemeTokens } from "@/config/theme";
+import { useTheme } from "@/hooks";
 
 type SectionHeaderProps = {
   title: string;
@@ -15,6 +16,8 @@ export default function SectionHeader({
   actionLabel,
   onActionPress,
 }: SectionHeaderProps) {
+  const theme = useTheme();
+  const styles = createStyles(theme);
   return (
     <View style={styles.row}>
       <View style={styles.titleWrap}>
@@ -31,7 +34,7 @@ export default function SectionHeader({
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (theme: ThemeTokens) => StyleSheet.create({
   row: {
     flexDirection: "row",
     alignItems: "baseline",
@@ -44,15 +47,15 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   title: {
-    ...type.title,
+    ...theme.type.title,
   },
   caption: {
     fontSize: 13,
-    color: colors.muted,
+    color: theme.colors.muted,
   },
   action: {
     fontSize: 14,
     fontWeight: "700",
-    color: colors.sageDark,
+    color: theme.colors.sageDark,
   },
 });

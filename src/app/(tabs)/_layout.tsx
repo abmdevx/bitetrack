@@ -2,9 +2,11 @@ import { Tabs } from "expo-router";
 import { Pressable, StyleSheet } from "react-native";
 
 import { TabBarIcon } from "@/components";
-import { colors } from "@/config/theme";
+import { useTheme } from "@/hooks";
 
 export default function TabsLayout() {
+  const { colors } = useTheme();
+  const styles = createStyles(colors.surface, colors.line);
   return (
     <Tabs
       screenOptions={{
@@ -80,10 +82,10 @@ export default function TabsLayout() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (surface: string, line: string) => StyleSheet.create({
   bar: {
-    backgroundColor: colors.surface,
-    borderTopColor: colors.line,
+    backgroundColor: surface,
+    borderTopColor: line,
     borderTopWidth: 0,
     elevation: 0,
   },

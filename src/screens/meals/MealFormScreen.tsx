@@ -29,9 +29,9 @@ import {
   TimeField,
 } from "@/components";
 import { MEAL_TYPES } from "@/config/meals";
-import { colors } from "@/config/theme";
+import type { ThemeTokens } from "@/config/theme";
 import { useToast } from "@/contexts/ToastContext";
-import { useGoBack, useMealReminder, useMeals } from "@/hooks";
+import { useGoBack, useMealReminder, useMeals, useTheme } from "@/hooks";
 import { Meal, MealType } from "@/types/meal";
 import { isFutureDateTime, isISODate, nowTime, todayISO } from "@/utils/date";
 
@@ -46,6 +46,8 @@ const KEYBOARD_INPUT_CLEARANCE = 150;
  *  - `/meal-form?type=Dinner&date=...` -> add with presets (used by the Home plates)
  */
 export default function MealFormScreen() {
+  const theme = useTheme();
+  const styles = createStyles(theme);
   const goBack = useGoBack();
   const params = useLocalSearchParams<{ id?: string; type?: string; date?: string }>();
   const { getMeal, isLoading, error, refresh } = useMeals();
@@ -102,6 +104,9 @@ type MealFormProps = {
 };
 
 function MealForm({ existing, presetType, presetDate }: MealFormProps) {
+  const theme = useTheme();
+  const { colors } = theme;
+  const styles = createStyles(theme);
   const goBack = useGoBack();
   const insets = useSafeAreaInsets();
   const { addMeal, updateMeal } = useMeals();
@@ -330,10 +335,10 @@ function MealForm({ existing, presetType, presetDate }: MealFormProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (theme: ThemeTokens) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.cream,
+    backgroundColor: theme.colors.cream,
   },
   flex: {
     flex: 1,
@@ -363,7 +368,7 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 14,
     fontWeight: "700",
-    color: colors.ink,
+    color: theme.colors.ink,
   },
   types: {
     flexDirection: "row",
@@ -384,8 +389,8 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: colors.line,
-    backgroundColor: colors.surface,
+    borderColor: theme.colors.line,
+    backgroundColor: theme.colors.surface,
   },
   reminderCopy: {
     flex: 1,
@@ -394,11 +399,11 @@ const styles = StyleSheet.create({
   reminderHint: {
     fontSize: 13,
     lineHeight: 18,
-    color: colors.muted,
+    color: theme.colors.muted,
   },
   error: {
     fontSize: 13,
-    color: colors.danger,
+    color: theme.colors.danger,
     fontWeight: "500",
   },
   footer: {
@@ -406,8 +411,8 @@ const styles = StyleSheet.create({
     paddingTop: 12,
     paddingBottom: 12,
     borderTopWidth: 1,
-    borderTopColor: colors.line,
-    backgroundColor: colors.cream,
+    borderTopColor: theme.colors.line,
+    backgroundColor: theme.colors.cream,
     width: "100%",
     maxWidth: 640,
     alignSelf: "center",

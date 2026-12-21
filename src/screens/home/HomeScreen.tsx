@@ -14,13 +14,15 @@ import {
   TodayTable,
 } from "@/components";
 import { MAIN_MEAL_TYPES } from "@/config/meals";
-import { colors, radius, type } from "@/config/theme";
-import { useAuth, useMeals } from "@/hooks";
+import { radius, type ThemeTokens } from "@/config/theme";
+import { useAuth, useMeals, useTheme } from "@/hooks";
 import { formatLongDate, greeting, todayISO } from "@/utils/date";
 import { countMealsSince, getStreak } from "@/utils/meals";
 import { getDisplayName } from "@/utils/user";
 
 export default function HomeScreen() {
+  const theme = useTheme();
+  const styles = createStyles(theme);
   const router = useRouter();
   const { meals, isLoading, error, refresh } = useMeals();
   const { user } = useAuth();
@@ -173,10 +175,10 @@ export default function HomeScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (theme: ThemeTokens) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.cream,
+    backgroundColor: theme.colors.cream,
   },
   content: {
     padding: 20,
@@ -197,21 +199,21 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   date: {
-    ...type.label,
+    ...theme.type.label,
   },
   greeting: {
-    ...type.display,
+    ...theme.type.display,
   },
   avatar: {
     width: 48,
     height: 48,
     borderRadius: 24,
-    backgroundColor: colors.sageDark,
+    backgroundColor: theme.colors.sageDark,
     alignItems: "center",
     justifyContent: "center",
   },
   avatarText: {
-    color: colors.cream,
+    color: theme.colors.cream,
     fontSize: 20,
     fontWeight: "700",
   },
@@ -224,12 +226,12 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
   },
   tableTitle: {
-    ...type.title,
+    ...theme.type.title,
   },
   tableCaption: {
     fontSize: 13,
     fontWeight: "600",
-    color: colors.muted,
+    color: theme.colors.muted,
   },
   plateSkeletons: {
     flexDirection: "row",

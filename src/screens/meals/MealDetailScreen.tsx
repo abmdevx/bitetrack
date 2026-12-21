@@ -12,14 +12,17 @@ import {
   PrimaryButton,
   Skeleton,
 } from "@/components";
-import { colors, radius, shadow, type } from "@/config/theme";
+import { radius, type ThemeTokens } from "@/config/theme";
 import { useToast } from "@/contexts/ToastContext";
-import { useGoBack, useMeals } from "@/hooks";
+import { useGoBack, useMeals, useTheme } from "@/hooks";
 import { formatLongDate, formatShortDate, formatTime } from "@/utils/date";
 
 const HERO_HEIGHT = 340;
 
 export default function MealDetailScreen() {
+  const theme = useTheme();
+  const { colors } = theme;
+  const styles = createStyles(theme);
   const router = useRouter();
   const goBack = useGoBack();
   const insets = useSafeAreaInsets();
@@ -178,6 +181,9 @@ function InfoTile({
   label: string;
   value: string;
 }) {
+  const theme = useTheme();
+  const { colors } = theme;
+  const styles = createStyles(theme);
   return (
     <View style={styles.infoTile}>
       <View style={styles.infoIcon}>
@@ -193,10 +199,10 @@ function InfoTile({
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (theme: ThemeTokens) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.cream,
+    backgroundColor: theme.colors.cream,
   },
   loadingBody: {
     padding: 20,
@@ -204,7 +210,7 @@ const styles = StyleSheet.create({
   },
   hero: {
     height: HERO_HEIGHT,
-    backgroundColor: colors.creamDeep,
+    backgroundColor: theme.colors.creamDeep,
   },
   heroImage: {
     width: "100%",
@@ -212,7 +218,7 @@ const styles = StyleSheet.create({
   },
   sheet: {
     marginTop: -28,
-    backgroundColor: colors.cream,
+    backgroundColor: theme.colors.cream,
     borderTopLeftRadius: radius.xl,
     borderTopRightRadius: radius.xl,
   },
@@ -228,13 +234,13 @@ const styles = StyleSheet.create({
     flexDirection: "row",
   },
   name: {
-    ...type.display,
+    ...theme.type.display,
     fontSize: 34,
     lineHeight: 40,
   },
   when: {
-    ...type.body,
-    color: colors.muted,
+    ...theme.type.body,
+    color: theme.colors.muted,
     marginTop: -6,
   },
   infoRow: {
@@ -249,15 +255,15 @@ const styles = StyleSheet.create({
     gap: 12,
     padding: 12,
     borderRadius: radius.lg,
-    backgroundColor: colors.surface,
+    backgroundColor: theme.colors.surface,
     borderWidth: 1,
-    borderColor: colors.line,
+    borderColor: theme.colors.line,
   },
   infoIcon: {
     width: 36,
     height: 36,
     borderRadius: 12,
-    backgroundColor: colors.sageTint,
+    backgroundColor: theme.colors.sageTint,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -266,20 +272,20 @@ const styles = StyleSheet.create({
   },
   infoLabel: {
     fontSize: 12,
-    color: colors.muted,
+    color: theme.colors.muted,
     fontWeight: "600",
   },
   infoValue: {
     fontSize: 15,
-    color: colors.ink,
+    color: theme.colors.ink,
     fontWeight: "700",
   },
   notesCard: {
     padding: 16,
     borderRadius: radius.lg,
-    backgroundColor: colors.surface,
+    backgroundColor: theme.colors.surface,
     borderWidth: 1,
-    borderColor: colors.line,
+    borderColor: theme.colors.line,
     gap: 8,
   },
   notesHeader: {
@@ -290,15 +296,15 @@ const styles = StyleSheet.create({
   notesTitle: {
     fontSize: 15,
     fontWeight: "700",
-    color: colors.ink,
+    color: theme.colors.ink,
   },
   notesText: {
-    ...type.body,
+    ...theme.type.body,
     fontSize: 16,
     lineHeight: 24,
   },
   notesEmpty: {
-    color: colors.muted,
+    color: theme.colors.muted,
     fontStyle: "italic",
   },
   actions: {
@@ -316,9 +322,9 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: "rgba(255, 252, 246, 0.94)",
+    backgroundColor: theme.colors.surface,
     alignItems: "center",
     justifyContent: "center",
-    ...shadow.card,
+    ...theme.shadow.card,
   },
 });

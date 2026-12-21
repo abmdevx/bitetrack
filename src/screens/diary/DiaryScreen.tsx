@@ -14,9 +14,9 @@ import {
   SearchBar,
 } from "@/components";
 import { MEAL_TYPES } from "@/config/meals";
-import { colors, type } from "@/config/theme";
+import type { ThemeTokens } from "@/config/theme";
 import { useToast } from "@/contexts/ToastContext";
-import { useMeals } from "@/hooks";
+import { useMeals, useTheme } from "@/hooks";
 import { Meal, MealType } from "@/types/meal";
 import { groupMealsByDate, matchesQuery } from "@/utils/meals";
 
@@ -24,6 +24,9 @@ type Filter = "All" | MealType;
 const FILTERS: Filter[] = ["All", ...MEAL_TYPES];
 
 export default function DiaryScreen() {
+  const theme = useTheme();
+  const { colors } = theme;
+  const styles = createStyles(theme);
   const router = useRouter();
   const { meals, isLoading, error, refresh, deleteMeal } = useMeals();
   const { showToast } = useToast();
@@ -173,10 +176,10 @@ export default function DiaryScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (theme: ThemeTokens) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.cream,
+    backgroundColor: theme.colors.cream,
   },
   top: {
     paddingHorizontal: 20,
@@ -194,7 +197,7 @@ const styles = StyleSheet.create({
     width: 46,
     height: 46,
     borderRadius: 23,
-    backgroundColor: colors.sageDark,
+    backgroundColor: theme.colors.sageDark,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -209,17 +212,17 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "baseline",
     justifyContent: "space-between",
-    backgroundColor: colors.cream,
+    backgroundColor: theme.colors.cream,
     paddingTop: 14,
     paddingBottom: 10,
   },
   sectionTitle: {
-    ...type.title,
+    ...theme.type.title,
     fontSize: 19,
   },
   sectionCount: {
     fontSize: 13,
-    color: colors.muted,
+    color: theme.colors.muted,
     fontWeight: "600",
   },
 });

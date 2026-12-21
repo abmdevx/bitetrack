@@ -1,8 +1,9 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
-import { MEAL_TYPE_META } from "@/config/meals";
-import { colors, radius } from "@/config/theme";
+import { getMealTypeMeta } from "@/config/meals";
+import { radius } from "@/config/theme";
+import { useTheme } from "@/hooks";
 import { MealType } from "@/types/meal";
 
 type MealTypeOptionProps = {
@@ -17,7 +18,8 @@ export default function MealTypeOption({
   selected,
   onPress,
 }: MealTypeOptionProps) {
-  const meta = MEAL_TYPE_META[label];
+  const { colors } = useTheme();
+  const meta = getMealTypeMeta(colors)[label];
 
   return (
     <Pressable
@@ -26,7 +28,10 @@ export default function MealTypeOption({
       onPress={onPress}
       style={({ pressed }) => [
         styles.container,
-        selected && styles.selected,
+        {
+          borderColor: selected ? colors.sageDark : colors.line,
+          backgroundColor: selected ? colors.sageWash : colors.surface,
+        },
         pressed && { opacity: 0.85 },
       ]}
     >
@@ -34,7 +39,9 @@ export default function MealTypeOption({
         <Ionicons name={meta.icon} size={18} color={meta.fg} />
       </View>
 
-      <Text style={[styles.label, selected && styles.labelSelected]}>{label}</Text>
+      <Text style={[styles.label, { color: selected ? colors.sageDeep : colors.inkSoft }]}>
+        {label}
+      </Text>
 
       {selected && (
         <Ionicons name="checkmark-circle" size={20} color={colors.sageDark} />
@@ -53,12 +60,6 @@ const styles = StyleSheet.create({
     padding: 10,
     borderRadius: radius.md,
     borderWidth: 1.5,
-    borderColor: colors.line,
-    backgroundColor: colors.surface,
-  },
-  selected: {
-    borderColor: colors.sageDark,
-    backgroundColor: colors.sageWash,
   },
   iconWrap: {
     width: 34,
@@ -71,9 +72,5 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 15,
     fontWeight: "600",
-    color: colors.inkSoft,
-  },
-  labelSelected: {
-    color: colors.sageDeep,
   },
 });

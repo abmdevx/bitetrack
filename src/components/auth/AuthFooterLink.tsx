@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
-import { colors } from "@/config/theme";
+import type { ThemeTokens } from "@/config/theme";
+import { useTheme } from "@/hooks";
 
 type AuthFooterLinkProps = {
   /** Plain text before the link, e.g. "No account yet?" */
@@ -19,6 +20,8 @@ export default function AuthFooterLink({
   onPress,
   disabled,
 }: AuthFooterLinkProps) {
+  const theme = useTheme();
+  const styles = createStyles(theme);
   return (
     <View style={styles.row}>
       <Text style={styles.text}>{text}</Text>
@@ -35,7 +38,7 @@ export default function AuthFooterLink({
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (theme: ThemeTokens) => StyleSheet.create({
   row: {
     flexDirection: "row",
     justifyContent: "center",
@@ -44,12 +47,12 @@ const styles = StyleSheet.create({
   },
   text: {
     fontSize: 15,
-    color: colors.muted,
+    color: theme.colors.muted,
   },
   link: {
     fontSize: 15,
     fontWeight: "700",
-    color: colors.sageDark,
+    color: theme.colors.sageDark,
   },
   linkDisabled: {
     opacity: 0.5,

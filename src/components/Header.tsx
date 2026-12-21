@@ -2,7 +2,8 @@ import { Ionicons } from "@expo/vector-icons";
 import { ReactNode } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
-import { colors, type } from "@/config/theme";
+import type { ThemeTokens } from "@/config/theme";
+import { useTheme } from "@/hooks";
 
 type HeaderProps = {
   title: string;
@@ -25,6 +26,9 @@ export default function Header({
   right,
   closeIcon,
 }: HeaderProps) {
+  const theme = useTheme();
+  const { colors } = theme;
+  const styles = createStyles(theme);
   return (
     <View style={styles.container}>
       <View style={styles.topRow}>
@@ -63,7 +67,7 @@ export default function Header({
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (theme: ThemeTokens) => StyleSheet.create({
   container: {
     marginBottom: 20,
   },
@@ -82,26 +86,26 @@ const styles = StyleSheet.create({
     width: 34,
     height: 34,
     borderRadius: 12,
-    backgroundColor: colors.sageTint,
+    backgroundColor: theme.colors.sageTint,
     alignItems: "center",
     justifyContent: "center",
   },
   title: {
-    ...type.display,
+    ...theme.type.display,
     flexShrink: 1,
   },
   subtitle: {
-    ...type.body,
+    ...theme.type.body,
     marginTop: 6,
-    color: colors.muted,
+    color: theme.colors.muted,
   },
   iconButton: {
     width: 42,
     height: 42,
     borderRadius: 21,
-    backgroundColor: colors.surface,
+    backgroundColor: theme.colors.surface,
     borderWidth: 1,
-    borderColor: colors.line,
+    borderColor: theme.colors.line,
     alignItems: "center",
     justifyContent: "center",
   },

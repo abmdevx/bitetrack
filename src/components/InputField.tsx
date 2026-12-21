@@ -11,7 +11,8 @@ import {
 } from "react-native";
 
 import { AuthInputFocusContext } from "@/components/auth/AuthLayout";
-import { colors, radius } from "@/config/theme";
+import { radius, type ThemeTokens } from "@/config/theme";
+import { useTheme } from "@/hooks";
 
 type InputFieldProps = Pick<
   TextInputProps,
@@ -63,6 +64,9 @@ export default function InputField({
   returnKeyType,
   onSubmitEditing,
 }: InputFieldProps) {
+  const theme = useTheme();
+  const { colors } = theme;
+  const styles = createStyles(theme);
   const [focused, setFocused] = useState(false);
   const [passwordHidden, setPasswordHidden] = useState(true);
   const onAuthInputFocus = useContext(AuthInputFocusContext);
@@ -92,7 +96,7 @@ export default function InputField({
         <TextInput
           ref={inputRef}
           placeholder={placeholder}
-          placeholderTextColor="#A39F91"
+          placeholderTextColor={colors.muted}
           value={value}
           onChangeText={onChangeText}
           keyboardType={keyboardType}
@@ -144,14 +148,14 @@ export default function InputField({
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (theme: ThemeTokens) => StyleSheet.create({
   wrapper: {
     gap: 8,
   },
   label: {
     fontSize: 14,
     fontWeight: "700",
-    color: colors.ink,
+    color: theme.colors.ink,
   },
   field: {
     height: 54,
@@ -161,8 +165,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     borderRadius: radius.md,
     borderWidth: 1.5,
-    borderColor: colors.line,
-    backgroundColor: colors.surface,
+    borderColor: theme.colors.line,
+    backgroundColor: theme.colors.surface,
   },
   fieldMultiline: {
     height: undefined,
@@ -171,11 +175,11 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
   },
   fieldFocused: {
-    borderColor: colors.sage,
-    backgroundColor: colors.white,
+    borderColor: theme.colors.sage,
+    backgroundColor: theme.colors.surface,
   },
   fieldError: {
-    borderColor: colors.danger,
+    borderColor: theme.colors.danger,
   },
   fieldDisabled: {
     opacity: 0.6,
@@ -186,7 +190,7 @@ const styles = StyleSheet.create({
   input: {
     flex: 1,
     height: "100%",
-    color: colors.ink,
+    color: theme.colors.ink,
     fontSize: 16,
     // Removes the default web focus outline; the wrapper shows focus instead.
     outlineWidth: 0,
@@ -203,11 +207,11 @@ const styles = StyleSheet.create({
   },
   error: {
     fontSize: 13,
-    color: colors.danger,
+    color: theme.colors.danger,
     fontWeight: "500",
   },
   counter: {
     fontSize: 12,
-    color: colors.muted,
+    color: theme.colors.muted,
   },
 });
